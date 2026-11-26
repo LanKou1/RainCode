@@ -4126,9 +4126,14 @@ export default function ChatView(props: ChatViewProps) {
                         </div>
                       )}
                     </div>
+                    {/* RainCode: docked, the key row already sits under the box, so only a sliver of gap stays. */}
                     <div
                       aria-hidden
-                      className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+                      className={
+                        isDraftHeroState
+                          ? "h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+                          : "h-[calc(env(safe-area-inset-bottom)+0.25rem)]"
+                      }
                     />
                   </div>
                 </div>
