@@ -131,6 +131,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --chat-content-max-width: 46rem;
   --html-preview-max-width: var(--chat-content-max-width);
   --thread-details-panel-width: 17.5rem;
+  /* RainCode: the logo's full stop. */
+  --raincode-monsoon: #2b5cd8;
   /* The prompt on phones: iOS zooms into any input under 16px on focus. */
   --font-size-prompt-touch: max(var(--font-size-prompt, 1rem), 16px);
   /* Horizontal gutter shared by the page header and the chat column, clear of
@@ -145,6 +147,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 
   @variant dark {
     --appearance-contrast-target: white;
+    --raincode-monsoon: #3b6ef0;
     /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on #000; 35% renders as gray 89, just under. */
     --app-scrollbar-thumb: rgb(255 255 255 / 36%);
     --app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
@@ -254,6 +257,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-info-foreground: var(--info-foreground);
   --color-info: var(--info);
   --color-guest: var(--guest);
+  --color-monsoon: var(--raincode-monsoon);
   --color-guest-foreground: var(--guest-foreground);
   --color-guest-surface: var(--guest-surface);
   --color-destructive-foreground: var(--destructive-foreground);

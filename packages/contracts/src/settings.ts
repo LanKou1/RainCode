@@ -142,6 +142,17 @@ export const DEFAULT_SNOOZE_PRESETS: ReadonlyArray<SnoozePresetSetting> = [
   { kind: "at", day: "monday", time: "09:00" },
 ];
 
+export const MIN_CONTEXT_WARNING_PERCENT = 20;
+export const MAX_CONTEXT_WARNING_PERCENT = 90;
+// Context used, in percent, at which the composer's context ring turns fully orange.
+export const ContextWarningPercent = Schema.Int.check(
+  Schema.isBetween({
+    minimum: MIN_CONTEXT_WARNING_PERCENT,
+    maximum: MAX_CONTEXT_WARNING_PERCENT,
+  }),
+);
+export type ContextWarningPercent = typeof ContextWarningPercent.Type;
+
 export const MIN_GLASS_OPACITY = 40;
 export const MAX_GLASS_OPACITY = 100;
 export const GlassOpacity = Schema.Int.check(
@@ -432,6 +443,10 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed("chat" as const)),
   ),
   effortDisplay: EffortDisplay.pipe(Schema.withDecodingDefault(Effect.succeed("label" as const))),
+  contextWarningPercent: ContextWarningPercent.pipe(
+    Schema.withDecodingDefault(Effect.succeed(50)),
+  ),
+  modelNamePreview: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   loadBalancingEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   loadBalancingWeights: LoadBalancingWeights.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   appearanceContrast: AppearanceContrast.pipe(
@@ -2138,6 +2153,8 @@ export const ClientSettingsPatch = Schema.Struct({
   chatWidth: Schema.optionalKey(ChatWidth),
   htmlPreviewWidth: Schema.optionalKey(HtmlPreviewWidth),
   effortDisplay: Schema.optionalKey(EffortDisplay),
+  contextWarningPercent: Schema.optionalKey(ContextWarningPercent),
+  modelNamePreview: Schema.optionalKey(Schema.Boolean),
   loadBalancingEnabled: Schema.optionalKey(Schema.Boolean),
   loadBalancingWeights: Schema.optionalKey(LoadBalancingWeights),
   appearanceContrast: Schema.optionalKey(AppearanceContrast),
