@@ -306,8 +306,7 @@ import {
 } from "../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
 import { ChatComposer, type ChatComposerHandle } from "./chat/ChatComposer";
-import { TenonDotField, TenonKeys } from "./raincode/TenonHome";
-import { openCommandPalette } from "~/commandPaletteBus";
+import { TenonDotField } from "./raincode/TenonHome";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import {
   BranchRestoreConfirmHost,
@@ -3923,6 +3922,7 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
+                                contextUsedPercent={activeContextWindow?.usedPercentage ?? null}
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
@@ -4106,34 +4106,10 @@ export default function ChatView(props: ChatViewProps) {
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
                       ) : null}
-                      {/* RainCode: Tenon's key row under the box. Out of flow on the hero (like the headline),
-                          in flow under a docked chat composer. It's also the way to the model picker, whose chip is hidden. */}
-                      {isDraftHeroState && composerBannerItems.length > 0 ? null : (
-                        <div
-                          data-raincode-keys=""
-                          className={
-                            isDraftHeroState
-                              ? "absolute inset-x-0 top-full pt-1 [@media(max-height:34rem)]:static"
-                              : "pt-1"
-                          }
-                        >
-                          <TenonKeys
-                            onFolder={() => openCommandPalette({ open: "add-project" })}
-                            onModel={() => composerRef.current?.openModelPicker()}
-                            readEffort={() => composerRef.current?.readReasoning() ?? null}
-                            stepEffort={(d) => composerRef.current?.stepReasoningEffort(d)}
-                          />
-                        </div>
-                      )}
                     </div>
-                    {/* RainCode: docked, the key row already sits under the box, so only a sliver of gap stays. */}
                     <div
                       aria-hidden
-                      className={
-                        isDraftHeroState
-                          ? "h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
-                          : "h-[calc(env(safe-area-inset-bottom)+0.25rem)]"
-                      }
+                      className="h-[calc(env(safe-area-inset-bottom)+1rem)] sm:h-[calc(env(safe-area-inset-bottom)+1.25rem)]"
                     />
                   </div>
                 </div>

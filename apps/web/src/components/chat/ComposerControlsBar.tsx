@@ -55,6 +55,9 @@ export function ComposerControlsBar(props: {
   promptUltrathink: PromptUltrathink;
   onPromptEdit: (edit: (prompt: string) => string) => void;
   effortDisplay: EffortDisplay;
+  contextUsedPercent: number | null;
+  contextWarningPercent: number;
+  modelNamePreview: boolean;
   /** The strip under a new thread names the permissions, so the row does not repeat them. */
   permissionsShownInStrip: boolean;
   compatibleRuntimeMode: RuntimeMode;
@@ -221,6 +224,12 @@ export function ComposerControlsBar(props: {
       )}
       triggerSuffix={effort.suffix}
       triggerDetail={effort.detail}
+      badge={{
+        effort: effort.glyph,
+        contextUsedPercent: props.contextUsedPercent,
+        contextWarningPercent: props.contextWarningPercent,
+        preview: props.modelNamePreview,
+      }}
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
       }

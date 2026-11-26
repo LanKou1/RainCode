@@ -296,7 +296,7 @@ export function raincodeDock(group: HTMLElement, dx: number, dy: number) {
   if (!shell || !s.shell) return null;
   const end = BREAK + SPREAD + LOOSE + FALL + FALL_VAR + SOAK,
     T = end + 340;
-  rebuild(s.shell, shell, group.querySelector<HTMLElement>("[data-raincode-keys]"), -dy);
+  rebuild(s.shell, shell, -dy);
   // The box is gone (it's dots now) the moment it moves, so it simply jumps to its new home and soaks back in.
   return {
     duration: T,
@@ -350,7 +350,6 @@ type Shards = {
   img: ImageData;
   mask: CanvasRenderingContext2D;
   shell: HTMLElement;
-  keys: HTMLElement | null;
 };
 const fx = { motes: [] as Mote[], shards: null as Shards | null };
 let cv: HTMLCanvasElement | null = null;
@@ -408,7 +407,7 @@ const setMask = (el: HTMLElement, v: string) => {
 // The box's surface turns to dots: an interior grid plus dots along the real rounded edge. They let go
 // bottom rows first, loosely random within a row, fall under gravity and the box soaks back in, spot by
 // spot, right where each drop lands.
-function rebuild(fb: DOMRect, shell: HTMLElement, keys: HTMLElement | null, to: number) {
+function rebuild(fb: DOMRect, shell: HTMLElement, to: number) {
   const S = 7,
     R = parseFloat(getComputedStyle(shell).borderTopLeftRadius) || 22,
     list: Shard[] = [];
@@ -495,7 +494,6 @@ function rebuild(fb: DOMRect, shell: HTMLElement, keys: HTMLElement | null, to: 
   maskCv.width = cols;
   maskCv.height = rows;
   const mask = maskCv.getContext("2d")!;
-  if (keys) keys.style.opacity = "0";
   fx.shards = {
     at: performance.now(),
     list,
@@ -504,7 +502,6 @@ function rebuild(fb: DOMRect, shell: HTMLElement, keys: HTMLElement | null, to: 
     img: mask.createImageData(cols, rows),
     mask,
     shell,
-    keys,
   };
   kick();
 }
@@ -517,10 +514,6 @@ function drawShards(now: number, g: CanvasRenderingContext2D, ink: string) {
     fx.shards = null;
     s.shell.style.opacity = "";
     setMask(s.shell, "");
-    if (s.keys) {
-      s.keys.style.opacity = "";
-      s.keys.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-    }
     return;
   }
   const appear = smooth((age - 100) / BREAK);

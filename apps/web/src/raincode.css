@@ -16,10 +16,30 @@
 [data-slot="composer-host"]::before,
 [data-slot="composer-host"]::after,
 [data-chat-composer-main-surface] {
-  border-radius: 22px !important;
+  border-radius: 29px !important;
 }
 [data-slot="composer-host"] {
   box-shadow: none !important;
+}
+
+/* The corners are the model badge's radius (19px) plus its 10px inset, so the badge sits concentric in the
+   bottom-left corner. Footer order: badge, Add, then send alone on the right. */
+[data-chat-composer-form] [data-chat-composer-actions="right"] {
+  display: contents;
+}
+[data-chat-composer-form] [data-chat-composer-footer-controls] {
+  order: -1;
+  flex: none;
+  justify-content: flex-start;
+}
+[data-chat-composer-form] [data-chat-composer-add-slot] {
+  margin-inline: 8px auto;
+}
+/* Lifts Add and send so their centres line up with the badge's, 29px above the bottom edge, and sets send's
+   12px corners 29 - 12 = 17px in from the right, parallel to that corner too. */
+[data-chat-composer-form] [data-chat-composer-footer] {
+  padding-bottom: 12px;
+  padding-inline-end: 16px;
 }
 
 /* Type: Archivo, light, a little bigger. */
@@ -32,9 +52,10 @@
   font-size: 17px;
 }
 
-/* Inside the box only the paperclip and send. The model chip stays laid out (T3's picker anchors to it, and the
-   AI key under the box opens it) but out of sight; voice input is hidden. */
-[data-chat-composer-form] button[data-chat-provider-model-picker] {
+/* Inside the box only the paperclip, send and the model badge. The plain model chip stays laid out (T3's picker
+   anchors to it, and the AI key under the box opens it) but out of sight; voice input is hidden. */
+[data-chat-composer-form]
+  button[data-chat-provider-model-picker]:not(:has([data-composer-model-badge])) {
   opacity: 0;
   pointer-events: none;
   width: 1px;

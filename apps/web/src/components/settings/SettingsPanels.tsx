@@ -518,6 +518,12 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.effortDisplay !== DEFAULT_UNIFIED_SETTINGS.effortDisplay
       ? [gt("Effort display")]
       : []),
+    ...(settings.contextWarningPercent !== DEFAULT_UNIFIED_SETTINGS.contextWarningPercent
+      ? [gt("Context warning")]
+      : []),
+    ...(settings.modelNamePreview !== DEFAULT_UNIFIED_SETTINGS.modelNamePreview
+      ? [gt("Preview incoming model name")]
+      : []),
     ...(settings.mathRenderingEnabled !== DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled
       ? [gt("Render math")]
       : []),
@@ -714,6 +720,8 @@ export function useSettingsRestore(onRestored?: () => void) {
       chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
       htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth,
       effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay,
+      contextWarningPercent: DEFAULT_UNIFIED_SETTINGS.contextWarningPercent,
+      modelNamePreview: DEFAULT_UNIFIED_SETTINGS.modelNamePreview,
       mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
       language: DEFAULT_UNIFIED_SETTINGS.language,
       timestampFormat: DEFAULT_UNIFIED_SETTINGS.timestampFormat,

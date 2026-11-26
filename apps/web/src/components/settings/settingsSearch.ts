@@ -403,6 +403,18 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
+    id: "context-warning",
+    title: msg("Context warning"),
+    to: "/settings/appearance",
+    searchTerms: [msg("context window ring color threshold tokens usage compact composer")],
+  },
+  {
+    id: "model-name-preview",
+    title: msg("Preview incoming model name"),
+    to: "/settings/appearance",
+    searchTerms: [msg("model picker badge animation ghost name composer")],
+  },
+  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",

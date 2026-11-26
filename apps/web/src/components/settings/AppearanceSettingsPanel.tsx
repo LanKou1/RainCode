@@ -13,6 +13,8 @@ import {
   MAX_PANEL_ANIMATION_DURATION_MS,
   MIN_APPEARANCE_CONTRAST,
   MIN_GLASS_OPACITY,
+  MAX_CONTEXT_WARNING_PERCENT,
+  MIN_CONTEXT_WARNING_PERCENT,
   MIN_PANEL_ANIMATION_DURATION_MS,
 } from "@t3tools/contracts/settings";
 import {
@@ -145,6 +147,13 @@ export function AppearanceSettingsPanel() {
   const glassOpacitySliderStyle = {
     "--settings-slider-progress": `${glassOpacityRatio * 100}%`,
     "--settings-slider-fill-offset": `${0.5 - glassOpacityRatio}rem`,
+  } as CSSProperties;
+  const contextWarningRatio =
+    (settings.contextWarningPercent - MIN_CONTEXT_WARNING_PERCENT) /
+    (MAX_CONTEXT_WARNING_PERCENT - MIN_CONTEXT_WARNING_PERCENT);
+  const contextWarningSliderStyle = {
+    "--settings-slider-progress": `${contextWarningRatio * 100}%`,
+    "--settings-slider-fill-offset": `${0.5 - contextWarningRatio}rem`,
   } as CSSProperties;
   const appearanceContrastRatio =
     (settings.appearanceContrast - MIN_APPEARANCE_CONTRAST) /
@@ -427,6 +436,78 @@ export function AppearanceSettingsPanel() {
                 </SelectPopup>
               </Select>
             </div>
+          }
+        />
+        <SettingsRow
+          {...searchableSetting("context-warning")}
+          description={gt(
+            "The composer's context ring fully lights up at this much context used, and starts tinting 20 points earlier.",
+          )}
+          resetAction={
+            settings.contextWarningPercent !== DEFAULT_UNIFIED_SETTINGS.contextWarningPercent ? (
+              <SettingResetButton
+                ariaLabel={gt("Reset context warning to default")}
+                onClick={() =>
+                  updateSettings({
+                    contextWarningPercent: DEFAULT_UNIFIED_SETTINGS.contextWarningPercent,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <div className="flex w-full items-center gap-3 sm:w-52">
+              <output
+                className="min-w-12 rounded-md bg-muted px-2 py-1 text-center font-mono text-xs font-medium tabular-nums text-foreground"
+                htmlFor="context-warning"
+              >
+                {settings.contextWarningPercent}%
+              </output>
+              <input
+                aria-label={gt("Context warning")}
+                className="settings-slider min-w-0 flex-1"
+                id="context-warning"
+                max={MAX_CONTEXT_WARNING_PERCENT}
+                min={MIN_CONTEXT_WARNING_PERCENT}
+                onChange={(event) => {
+                  const contextWarningPercent = Number(event.currentTarget.value);
+                  if (
+                    Number.isInteger(contextWarningPercent) &&
+                    contextWarningPercent >= MIN_CONTEXT_WARNING_PERCENT &&
+                    contextWarningPercent <= MAX_CONTEXT_WARNING_PERCENT
+                  ) {
+                    updateSettings({ contextWarningPercent });
+                  }
+                }}
+                step={5}
+                style={contextWarningSliderStyle}
+                type="range"
+                value={settings.contextWarningPercent}
+              />
+            </div>
+          }
+        />
+        <SettingsRow
+          {...searchableSetting("model-name-preview")}
+          description={gt(
+            "Show a faint ghost of the model name above the composer while it drops in after you pick a model.",
+          )}
+          resetAction={
+            settings.modelNamePreview !== DEFAULT_UNIFIED_SETTINGS.modelNamePreview ? (
+              <SettingResetButton
+                ariaLabel={gt("Reset model name preview to default")}
+                onClick={() =>
+                  updateSettings({ modelNamePreview: DEFAULT_UNIFIED_SETTINGS.modelNamePreview })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.modelNamePreview}
+              onCheckedChange={(checked) => updateSettings({ modelNamePreview: Boolean(checked) })}
+              aria-label={gt("Preview incoming model name")}
+            />
           }
         />
         <SettingsRow

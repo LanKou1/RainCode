@@ -88,10 +88,15 @@ export function describeComposerEffort(
   effortDisplay: EffortDisplay,
   size: ComposerControlSize,
   resolve: MessageResolver = m,
-): { suffix: ReactNode; detail: string | null } {
-  if (!traits) return { suffix: null, detail: null };
+): {
+  suffix: ReactNode;
+  detail: string | null;
+  /** The reasoning level as filled-of-count, for the composer badge's dots. */
+  glyph: { count: number; filled: number } | null;
+} {
+  if (!traits) return { suffix: null, detail: null, glyph: null };
   const visibility = getTraitsSectionVisibility({ ...traits, resolve });
-  if (!visibility.hasAnyControls) return { suffix: null, detail: null };
+  if (!visibility.hasAnyControls) return { suffix: null, detail: null, glyph: null };
   const modelSelection =
     traits.instanceId && traits.model
       ? { instanceId: traits.instanceId, model: traits.model, options: traits.modelOptions ?? [] }
@@ -146,10 +151,12 @@ export function describeComposerEffort(
       modelSelection,
       traits.reportedModelSelection,
     );
+  const dots = glyph ? { count: glyph.count, filled: glyph.filled } : null;
   if (!word && !glyph && !fast && !display.ultracode && !contextWindow)
-    return { suffix: null, detail: display.label };
+    return { suffix: null, detail: display.label, glyph: dots };
   return {
     detail: display.label,
+    glyph: dots,
     suffix: (
       <span
         className={cn(
