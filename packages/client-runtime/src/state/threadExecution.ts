@@ -194,6 +194,26 @@ function runHasProviderOutput(projection: ThreadStructure, runId: RunId) {
   );
 }
 
+// RainCode: "Starting Claude" on every message reads like a new session each time. It shows only
+// when this provider has not answered in the thread yet: the first message, or after a switch.
+function sameProviderAnsweredLast(
+  projection: ThreadStructure,
+  run: OrchestrationV2ThreadProjection["runs"][number],
+) {
+  const lastOutput = projection.turnItems.findLast(
+    (item) =>
+      item.runId !== null &&
+      item.runId !== run.id &&
+      item.providerTurnId !== null &&
+      item.type !== "user_message",
+  );
+  return (
+    lastOutput !== undefined &&
+    projection.runs.find((candidate) => candidate.id === lastOutput.runId)?.providerInstanceId ===
+      run.providerInstanceId
+  );
+}
+
 function summarizeThreadRun(
   projection: ThreadStructure,
   run: OrchestrationV2ThreadProjection["runs"][number],
@@ -206,6 +226,10 @@ function summarizeThreadRun(
     (candidate) => candidate.providerInstanceId === run.providerInstanceId,
   );
   const phase = startupPhaseFor(projection, session);
+  const starting = () =>
+    sameProviderAnsweredLast(projection, run)
+      ? {}
+      : providerStarting(run, session, phase, providers);
   return {
     runId: run.id,
     status: run.status,
@@ -221,12 +245,12 @@ function summarizeThreadRun(
     // preparing after their turn opens and report that step until the first output.
     ...(turnStatus === undefined
       ? PROVIDER_STARTING_RUN_STATUSES.has(run.status)
-        ? providerStarting(run, session, phase, providers)
+        ? starting()
         : {}
       : turnStatus === "pending" || turnStatus === "running"
         ? phase === undefined || runHasProviderOutput(projection, run.id)
           ? {}
-          : providerStarting(run, session, phase, providers)
+          : starting()
         : { turnEnded: true }),
     ...(run.sourcePlanRef === undefined ? {} : { sourcePlanRef: run.sourcePlanRef }),
   };

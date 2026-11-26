@@ -500,6 +500,45 @@ describe("thread execution presentation", () => {
     ).toBeUndefined();
   });
 
+  // RainCode: a follow-up to the same provider shows "Thinking", not "Starting Claude" again.
+  it("labels a starting provider only before it has answered in the thread", () => {
+    const answered = run("run-answered", 1, "completed");
+    const followUp = run("run-follow-up", 2, "running");
+    const answer = {
+      id: TurnItemId.make("answer"),
+      threadId: v2Projection.thread.id,
+      runId: answered.id,
+      nodeId: null,
+      providerThreadId: null,
+      providerTurnId: ProviderTurnId.make("provider-turn-answered"),
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      type: "reasoning" as const,
+      status: "completed" as const,
+      streaming: false,
+      title: null,
+      startedAt: now,
+      completedAt: now,
+      updatedAt: now,
+    };
+    const providers = [
+      {
+        instanceId: v2Projection.thread.providerInstanceId,
+        driver: ProviderDriverKind.make("claudeAgent"),
+      },
+      { instanceId: ProviderInstanceId.make("other"), driver: ProviderDriverKind.make("codex") },
+    ];
+    const label = (runs: ReadonlyArray<typeof followUp>) =>
+      deriveThreadActivityRun({ ...v2Projection, runs, turnItems: [answer] }, providers)
+        ?.providerStartingLabel;
+
+    expect(label([answered, followUp])).toBeUndefined();
+    expect(
+      label([answered, { ...followUp, providerInstanceId: ProviderInstanceId.make("other") }]),
+    ).toBe("Starting Codex");
+  });
+
   it("presents a held queue as the stopped run instead of queued work", () => {
     const interrupted = { ...run("run-interrupted", 1, "interrupted"), completedAt: now };
     const held = { ...run("run-held", 2, "queued"), queueHeld: true };
