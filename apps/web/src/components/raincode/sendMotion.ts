@@ -40,6 +40,17 @@ const later = (s: Send, ms: number, fn: () => void) => {
   s.timers.push(window.setTimeout(fn, Math.max(0, ms - (performance.now() - s.at))));
 };
 
+// RainCode: a formed letter drops its finished animation and is plain text again, drawn exactly like
+// the real words, so the hand-off to them is invisible. A lingering fill keeps it on its own layer.
+const settle = (sp: HTMLElement, a: Animation) =>
+  a.finished.then(
+    () => {
+      sp.style.opacity = "";
+      a.cancel();
+    },
+    () => {},
+  );
+
 function typeOf(el: Element) {
   return getComputedStyle(el.querySelector("p") ?? el);
 }
@@ -93,7 +104,6 @@ function textCopy(from: HTMLElement, text: string, clip: boolean, host?: HTMLEle
 export function captureSend(id: string, first: boolean) {
   if (typeof document === "undefined" || reducedMotion()) return;
   const { raincodeTheme: theme, raincodeArrival: arrival } = getClientSettings();
-  if (!first && theme === "dots") return;
   const editor = document.querySelector<HTMLElement>(EDITOR);
   const text = editor?.innerText.replace(/\n+$/, "") ?? "";
   if (!editor || !text.trim()) return;
@@ -600,7 +610,8 @@ function drawMotes(now: number, g: CanvasRenderingContext2D, ink: string) {
   g.globalAlpha = 1;
 }
 
-// Plain, every send after the first: the words evaporate and the bubble forms from the dust
+// Every send after the first, in both themes (the dot field is gone by then): the words evaporate
+// and the bubble forms from the dust
 
 // A line takes a bit longer to sweep than the gap to the next, so each picks up before the last finishes.
 const LINE = 520,
@@ -710,10 +721,10 @@ function evaporate(s: Send, bubble: HTMLElement) {
           life,
         });
       }
-    sp.animate(
+    const form = sp.animate(
       [
         { opacity: 0, filter: "blur(2px)" },
-        { opacity: 1, filter: "blur(0)" },
+        { opacity: 1, filter: "none" },
       ],
       {
         duration: MELT,
@@ -722,6 +733,7 @@ function evaporate(s: Send, bubble: HTMLElement) {
         fill: "forwards",
       },
     );
+    void settle(sp, form);
     formEnd = Math.max(formEnd, show + MELT);
   });
   // Past the dust-built lines, the rest keep flowing down in turn (quicker, no dust).
@@ -735,10 +747,10 @@ function evaporate(s: Send, bubble: HTMLElement) {
     const r = sp.getBoundingClientRect();
     const at = formEnd - 180 + (lb0[i]! - firstBulk) * STEP + ((r.left - db.left) / db.width) * 140;
     showAt[i] = at;
-    sp.animate(
+    const flow = sp.animate(
       [
         { opacity: 0, filter: "blur(2px)", transform: "translateY(4px)" },
-        { opacity: 1, filter: "blur(0)", transform: "none" },
+        { opacity: 1, filter: "none", transform: "none" },
       ],
       {
         duration: 380,
@@ -747,6 +759,7 @@ function evaporate(s: Send, bubble: HTMLElement) {
         fill: "forwards",
       },
     );
+    void settle(sp, flow);
     last = Math.max(last, at + 380);
   });
   last = Math.max(last, formEnd);
