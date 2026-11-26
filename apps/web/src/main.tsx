@@ -2,6 +2,12 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 
 import "@fontsource-variable/inter";
+// RainCode: self-hosted instead of Google Fonts, so page loads never call Google.
+import "@fontsource/archivo/100.css";
+import "@fontsource/archivo/200.css";
+import "@fontsource/archivo/300.css";
+import "@fontsource/archivo/400.css";
+import "@fontsource/jetbrains-mono/400.css";
 import "./index.css";
 import "./raincode.css";
 
