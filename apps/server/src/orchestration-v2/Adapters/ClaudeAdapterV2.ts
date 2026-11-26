@@ -9409,7 +9409,10 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             const key = mcpSignInKey(liveQuery.nativeThreadId, status.name);
             if (status.status === "connected") announcedMcpSignIns.delete(key);
             // Every claude.ai connector the user never connected reports this too.
-            if (status.status !== "needs-auth" || status.scope === "claudeai") continue;
+            // RainCode: so does every connector an account plugin bundles; only the user's own servers warn.
+            const fromPlugin = status.source === "plugin" || status.name.startsWith("plugin:");
+            if (status.status !== "needs-auth" || status.scope === "claudeai" || fromPlugin)
+              continue;
             if (announcedMcpSignIns.has(key)) continue;
             announcedMcpSignIns.add(key);
             const nativeItemId = `mcp-sign-in:${context.providerTurnId}:${status.name}`;

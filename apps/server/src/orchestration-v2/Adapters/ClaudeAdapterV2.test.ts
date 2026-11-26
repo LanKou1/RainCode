@@ -7752,6 +7752,9 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           mcpServerStatus: Effect.succeed([
             { name: "linear", status: "needs-auth" },
             { name: "claude.ai Gmail", status: "needs-auth", scope: "claudeai" },
+            // RainCode: connectors bundled by account plugins stay quiet too.
+            { name: "plugin:sales:calendly", status: "needs-auth", source: "plugin" },
+            { name: "plugin:engineering:slack", status: "needs-auth" },
             { name: "docs", status: "connected" },
           ]),
           readMcpResource: () => Effect.die("unexpected MCP resource read"),
