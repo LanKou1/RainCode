@@ -300,7 +300,7 @@ function EffortKnob({ read, step }: { read: () => Effort; step: (d: 1 | -1) => v
   const at = aimAt ?? idx;
 
   // Walk to a level one step at a time through T3's own stepper, waiting for the composer between steps.
-  const goTo = (target: number, left = n + 1) => {
+  const goTo = (target: number, left: number) => {
     const now = read();
     const i = now ? now.levels.findIndex((l) => l.id === now.current) : -1;
     if (i < 0 || i === target || left <= 0) return;
@@ -370,7 +370,7 @@ function EffortKnob({ read, step }: { read: () => Effort; step: (d: 1 | -1) => v
         onPointerUp={() => {
           if (!held.current) return;
           held.current = false;
-          if (aimAt !== null) goTo(aimAt);
+          if (aimAt !== null) goTo(aimAt, n + 1);
           setAimAt(null);
           linger(900);
         }}
