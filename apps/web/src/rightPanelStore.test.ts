@@ -815,8 +815,9 @@ describe("rightPanelStore", () => {
       }),
     ).toEqual({
       byThreadKey: {},
+      // RainCode: hidden is the default, so only the thread the user opened is stored.
       threadPanelVisibilityByThreadKey: {
-        "env-1:thread-A": { inlineOpen: false, popoverOpen: false },
+        "env-1:thread-B": { inlineOpen: true, popoverOpen: false },
       },
     });
   });
@@ -830,7 +831,19 @@ describe("rightPanelStore", () => {
         useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
         refA,
       ),
-    ).toEqual({ inlineOpen: true, popoverOpen: false });
+    ).toEqual({ inlineOpen: false, popoverOpen: false });
+  });
+
+  it("opens the hidden details card and keeps it open", () => {
+    useRightPanelStore.getState().toggleThreadPanel(refA, "inline");
+    const visibility = () =>
+      selectThreadPanelVisibility(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        refA,
+      );
+    expect(visibility()).toEqual({ inlineOpen: true, popoverOpen: false });
+    useRightPanelStore.getState().toggleThreadPanel(refA, "inline");
+    expect(visibility()).toEqual({ inlineOpen: false, popoverOpen: false });
   });
 
   it("keeps an open popover visible by promoting it to inline when the real panel closes", () => {
