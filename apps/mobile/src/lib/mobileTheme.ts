@@ -16,6 +16,9 @@ import {
 } from "@t3tools/shared/themePreview";
 
 export const DEFAULT_MOBILE_THEME_ID = MOBILE_DEFAULT_THEME_ID;
+const RAINCODE_ACCENT = "#7c6eff";
+// Deeper under white labels, which need 4.5:1; #7c6eff gives 3.8:1.
+const RAINCODE_ACCENT_FILL = "#6a5af0";
 export const MOBILE_THEME_IDS = [...SHARED_MOBILE_THEME_IDS, "material-you"] as const;
 export type MobileThemeId = SharedMobileThemeId | "material-you";
 export type MobileThemeAppearance = ThemeAppearance;
@@ -453,7 +456,15 @@ export function getMobileThemeColors(
   appearance: MobileThemeAppearance,
 ): ThemeColors {
   if (themeId === DEFAULT_MOBILE_THEME_ID) {
-    return appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
+    const colors = appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
+    // RainCode: one violet accent, the web send key's glow.
+    return {
+      ...colors,
+      accent: RAINCODE_ACCENT,
+      focus: RAINCODE_ACCENT,
+      messageAction: RAINCODE_ACCENT_FILL,
+      messageActionHover: RAINCODE_ACCENT_FILL,
+    };
   }
   const theme = BUILT_IN_THEMES.find((candidate) => candidate.id === themeId) ?? T3_CHAT_THEME;
   return getThemeColorsForAppearance(theme, appearance) ?? theme.colors;

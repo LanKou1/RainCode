@@ -107,6 +107,16 @@ T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.t3code \
 vp run ios:release
 ```
 
+On a paid team, set your own bundle identifier and team ID instead. Every capability stays; the
+extensions, app group, and keychain group are derived from that identifier. Push notifications still
+need your own APNs key and sender.
+
+```bash
+T3CODE_IOS_BUNDLE_ID=com.example.t3code \
+T3CODE_IOS_TEAM_ID=ABCDE12345 \
+vp run ios:release
+```
+
 Build and run the local iOS preview app:
 
 ```bash
