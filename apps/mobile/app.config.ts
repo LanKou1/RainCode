@@ -66,10 +66,10 @@ const PREVIEW_ASSETS = {
   androidNotificationColor: "#7565C7",
 } as const;
 
-// RainCode: the web app's "R." icon.
+// RainCode: the "//." rain-streaks icon, for now.
 const RELEASE_ASSETS = {
   appIcon: "./assets/raincode/icon-1024.png",
-  iosIcon: "./assets/raincode/app-icon.icon",
+  iosIcon: "./assets/raincode/icon-1024.png",
   splashIcon: "./assets/raincode/icon-1024.png",
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#000000",
@@ -471,6 +471,10 @@ const config: ExpoConfig = {
     "./plugins/withAndroidWindowDisplayMetrics.cjs",
     "./plugins/withAndroidTabletOrientation.cjs",
     ...(isIosPersonalTeamBuild ? ["./plugins/withoutIosPersonalTeamCapabilities.cjs"] : []),
+    [
+      "./plugins/withAlternateAppIcon.cjs",
+      { name: "AppIconDark", image: "./assets/raincode/icon-dark-1024.png" },
+    ],
   ],
   extra: {
     appVariant: APP_VARIANT,
