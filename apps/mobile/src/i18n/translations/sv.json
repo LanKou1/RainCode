@@ -5710,5 +5710,13 @@
   "46d614fa7b4bf1e5": "Arbetsflödeskörningar",
   "b3227401c6176794": "Appikon",
   "d00f3e2dc069ab62": "Ljus",
-  "1cc4cc4aab92b73b": "Mörk"
+  "1cc4cc4aab92b73b": "Mörk",
+  "070e8d2523890f69": "{count, plural, one {{count} tråd} other {{count} trådar}}",
+  "da63afc83300d7ed": "Dölj lugna trådar",
+  "f2001fb613b94a32": "{count, plural, other {+{count} lugna}}",
+  "a650a322de4b0d43": "Behöver dig",
+  "1b957458802f25b1": "Arbetar",
+  "b960bed6357af1de": "Klara i dag",
+  "9dde9bab778ed74b": "Väntar på dig",
+  "89b5e8f3887812da": "Gästförfrågan"
 }

@@ -5704,5 +5704,13 @@
   "46d614fa7b4bf1e5": "Execuções de workflow",
   "b3227401c6176794": "Ícone do app",
   "d00f3e2dc069ab62": "Claro",
-  "1cc4cc4aab92b73b": "Escuro"
+  "1cc4cc4aab92b73b": "Escuro",
+  "070e8d2523890f69": "{count, plural, one {{count} conversa} other {{count} conversas}}",
+  "da63afc83300d7ed": "Ocultar conversas tranquilas",
+  "f2001fb613b94a32": "{count, plural, one {+{count} tranquila} other {+{count} tranquilas}}",
+  "a650a322de4b0d43": "Precisam de você",
+  "1b957458802f25b1": "Trabalhando",
+  "b960bed6357af1de": "Feitas hoje",
+  "9dde9bab778ed74b": "Esperando você",
+  "89b5e8f3887812da": "Pedido de convidado"
 }

@@ -66,6 +66,19 @@ import { useThreadListSearchMatches } from "../threads/useThreadListSearchMatche
 import { useThreadListV2 } from "../threads/useThreadListV2";
 import { useSidebarRowThreadKey } from "../threads/useSidebarRowThreadKey";
 import { useThreadListNow } from "../threads/use-thread-list-now";
+import {
+  ThreadCardChrome,
+  ThreadCardHeader,
+  ThreadCardQuietToggle,
+  ThreadCardSummaryDisplay,
+} from "../threads/thread-list-cards";
+import {
+  buildThreadCardItems,
+  threadCardItemsAreEqual,
+  threadCardSummary,
+  type ThreadCardListItem,
+  type ThreadCardMark,
+} from "../threads/threadListCards";
 import { useSearchScrollRestoration } from "../layout/workspace/useSearchScrollRestoration";
 import { useThreadJumpShortcuts } from "../keyboard/threadKeyboardShortcuts";
 import { usePendingThreadOrder } from "../../state/thread-order";
@@ -398,6 +411,17 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleWorkingShelf,
   } = useThreadListV2ShelfPreferences();
   const now = useThreadListNow(props.threads);
+  // RainCode: project cards everywhere but search results and the iPad sidebar.
+  const cardsMode = !hasSearchQuery && !sidebarSurface;
+  const [expandedQuietProjects, setExpandedQuietProjects] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const toggleQuietProject = (projectKey: string) =>
+    setExpandedQuietProjects((previous) => {
+      const next = new Set(previous);
+      if (!next.delete(projectKey)) next.add(projectKey);
+      return next;
+    });
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {
     providersByEnvironmentId,
@@ -430,16 +454,33 @@ export function HomeScreen(props: HomeScreenProps) {
     pinReorderEnvironmentIds,
     activeReorderEnvironmentIds,
     queuedThreadKeys,
-    settledLimit: settledVisibleCount,
+    settledLimit: cardsMode ? Number.POSITIVE_INFINITY : settledVisibleCount,
     now,
     pendingOrder,
     shelfPreferencesLoaded,
-    workingShelfEnabled,
+    // Cards fold snoozed and settled threads per project, so every shelf comes in expanded.
+    workingShelfEnabled: cardsMode ? false : workingShelfEnabled,
     workingShelfExpanded,
-    snoozedShelfExpanded,
-    settledShelfExpanded,
+    snoozedShelfExpanded: cardsMode || snoozedShelfExpanded,
+    settledShelfExpanded: cardsMode || settledShelfExpanded,
     selectedThreadKey,
   });
+  const listItems: ReadonlyArray<ThreadListV2ListItem | ThreadCardListItem> = cardsMode
+    ? buildThreadCardItems({
+        items: threadListV2Items,
+        projectOf: (thread) => {
+          const key = scopedProjectKey(thread.environmentId, thread.projectId);
+          return {
+            key,
+            title:
+              v2ProjectTitleByProjectKey.get(key) ??
+              projectByKey.get(key)?.title ??
+              thread.projectId,
+          };
+        },
+        expandedQuiet: expandedQuietProjects,
+      })
+    : threadListV2Items;
   // Called as `props.onSelectThread(...)`, the compiler would cache this handler on the whole
   // props object, which is new on every render of Home's parent.
   const { onSelectThread } = props;
@@ -461,7 +502,41 @@ export function HomeScreen(props: HomeScreenProps) {
     if (swipeEnabled) activateVisibleRows(threadListV2Items);
   }, [activateVisibleRows, swipeEnabled, threadListV2Items]);
 
-  const renderV2Item = ({ item }: { readonly item: ThreadListV2ListItem }) => {
+  const renderListItem = ({
+    item,
+  }: {
+    readonly item: ThreadListV2ListItem | ThreadCardListItem;
+  }) => {
+    if (item.type === "card-header") {
+      return <ThreadCardHeader title={item.title} threadCount={item.threadCount} />;
+    }
+    if (item.type === "card-quiet") {
+      return (
+        <ThreadCardQuietToggle
+          count={item.count}
+          expanded={item.expanded}
+          cardEnd={item.cardEnd}
+          onToggle={() => toggleQuietProject(item.projectKey)}
+        />
+      );
+    }
+    if (item.type === "card-thread") {
+      return (
+        <ThreadCardChrome edge={item.cardEnd ? "bottom" : "middle"}>
+          {renderV2Item(
+            { item: { ...item.row, showTrailingDivider: false } },
+            { mark: item.mark, star: item.star },
+          )}
+        </ThreadCardChrome>
+      );
+    }
+    return renderV2Item({ item });
+  };
+
+  const renderV2Item = (
+    { item }: { readonly item: ThreadListV2ListItem },
+    card?: { readonly mark: ThreadCardMark; readonly star: boolean },
+  ) => {
     if (item.type === "v2-pending") {
       const pendingScopeKey = scopedProjectKey(
         item.pendingTask.environmentId,
@@ -578,10 +653,12 @@ export function HomeScreen(props: HomeScreenProps) {
         pinningSupported={pinningEnvironmentIds.has(thread.environmentId)}
         autoSettleOptOutSupported={autoSettleOptOutEnvironmentIds.has(thread.environmentId)}
         reorderSupported={
-          item.item.pinned
+          card === undefined &&
+          (item.item.pinned
             ? pinReorderEnvironmentIds.has(thread.environmentId)
-            : !workingShelfEnabled && activeReorderEnvironmentIds.has(thread.environmentId)
+            : !workingShelfEnabled && activeReorderEnvironmentIds.has(thread.environmentId))
         }
+        {...(card === undefined ? {} : { cardMark: card.mark, star: card.star })}
         canMoveUp={item.canMoveUp}
         canMoveDown={item.canMoveDown}
         onSnoozeThread={handleSnoozeThread}
@@ -598,7 +675,18 @@ export function HomeScreen(props: HomeScreenProps) {
       />
     );
   };
-  const v2KeyExtractor = (item: ThreadListV2ListItem) => item.key;
+  const v2KeyExtractor = (item: ThreadListV2ListItem | ThreadCardListItem) => item.key;
+  const isCardItem = (
+    item: ThreadListV2ListItem | ThreadCardListItem,
+  ): item is ThreadCardListItem =>
+    item.type === "card-header" || item.type === "card-thread" || item.type === "card-quiet";
+  const listItemsAreEqual = (
+    previous: ThreadListV2ListItem | ThreadCardListItem,
+    item: ThreadListV2ListItem | ThreadCardListItem,
+  ) =>
+    isCardItem(item)
+      ? isCardItem(previous) && threadCardItemsAreEqual(previous, item)
+      : !isCardItem(previous) && threadListV2ListItemsAreEqual(previous, item);
 
   // extraData changes invalidate every visible row; put the minute clock on items to limit updates.
   const v2ExtraData = {
@@ -611,6 +699,7 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedThreadKey,
     threadSearchMatchByKey,
     workingShelfEnabled,
+    expandedQuietProjects,
   };
 
   const hasAnyThreads =
@@ -704,6 +793,7 @@ export function HomeScreen(props: HomeScreenProps) {
           onProjectChange={props.onProjectChange}
         />
       ) : null}
+      {cardsMode ? <ThreadCardSummaryDisplay {...threadCardSummary(props.threads, now)} /> : null}
     </>
   );
 
@@ -778,11 +868,13 @@ export function HomeScreen(props: HomeScreenProps) {
                 onTouchEnd={(event) => trackListTouches(event, false)}
                 onTouchCancel={(event) => trackListTouches(event, false)}
                 renderScrollComponent={Platform.OS === "ios" ? renderHomeScrollView : undefined}
-                data={threadListV2Items}
-                renderItem={renderV2Item}
+                data={listItems}
+                renderItem={renderListItem}
                 keyExtractor={v2KeyExtractor}
-                getItemType={(item) => item.type}
-                itemsAreEqual={threadListV2ListItemsAreEqual}
+                getItemType={(item) =>
+                  item.type === "card-thread" ? `card-${item.row.item.variant}` : item.type
+                }
+                itemsAreEqual={listItemsAreEqual}
                 estimatedItemSize={ESTIMATED_THREAD_LIST_V2_ROW_HEIGHT}
                 drawDistance={THREAD_LIST_V2_DRAW_DISTANCE}
                 recycleItems
@@ -791,7 +883,9 @@ export function HomeScreen(props: HomeScreenProps) {
                 // Lifted above the rows so an iOS filter menu's dismissal morph is not covered.
                 ListHeaderComponentStyle={{ zIndex: 1 }}
                 ListFooterComponent={
-                  settledShelfExpanded && threadListV2Layout.hiddenSettledCount > 0 ? (
+                  !cardsMode &&
+                  settledShelfExpanded &&
+                  threadListV2Layout.hiddenSettledCount > 0 ? (
                     <ThreadListV2ShowMoreRow
                       hiddenCount={threadListV2Layout.hiddenSettledCount}
                       {...(olderSettledShelf.loading

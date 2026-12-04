@@ -5712,5 +5712,13 @@
   "46d614fa7b4bf1e5": "Workflow runs",
   "b3227401c6176794": "App icon",
   "d00f3e2dc069ab62": "Light",
-  "1cc4cc4aab92b73b": "Dark"
+  "1cc4cc4aab92b73b": "Dark",
+  "070e8d2523890f69": "{count, plural, one {{count} thread} other {{count} threads}}",
+  "da63afc83300d7ed": "Hide quiet threads",
+  "f2001fb613b94a32": "{count, plural, one {+{count} quiet} other {+{count} quiet}}",
+  "a650a322de4b0d43": "Need you",
+  "1b957458802f25b1": "Working",
+  "b960bed6357af1de": "Done today",
+  "9dde9bab778ed74b": "Waiting for you",
+  "89b5e8f3887812da": "Guest request"
 }

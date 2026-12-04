@@ -5710,5 +5710,13 @@
   "46d614fa7b4bf1e5": "Workflow-Ausführungen",
   "b3227401c6176794": "App-Symbol",
   "d00f3e2dc069ab62": "Hell",
-  "1cc4cc4aab92b73b": "Dunkel"
+  "1cc4cc4aab92b73b": "Dunkel",
+  "070e8d2523890f69": "{count, plural, one {{count} Thread} other {{count} Threads}}",
+  "da63afc83300d7ed": "Ruhige Threads ausblenden",
+  "f2001fb613b94a32": "{count, plural, one {+{count} ruhig} other {+{count} ruhig}}",
+  "a650a322de4b0d43": "Brauchen dich",
+  "1b957458802f25b1": "In Arbeit",
+  "b960bed6357af1de": "Heute fertig",
+  "9dde9bab778ed74b": "Wartet auf dich",
+  "89b5e8f3887812da": "Gastanfrage"
 }

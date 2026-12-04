@@ -44,6 +44,7 @@ const DEVELOPMENT_ASSETS = {
   appIcon: fromRepoRoot(BRAND_ASSET_PATHS.developmentIosIconPng),
   iosIcon: fromRepoRoot(BRAND_ASSET_PATHS.developmentIconComposerProject),
   splashIcon: fromRepoRoot(BRAND_ASSET_PATHS.developmentIosIconPng),
+  splashIconDark: fromRepoRoot(BRAND_ASSET_PATHS.developmentIosIconPng),
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#347FF8",
   androidAdaptiveBackgroundImage: "./assets/android-icon-background-dev.png",
@@ -57,6 +58,7 @@ const PREVIEW_ASSETS = {
   appIcon: fromRepoRoot(BRAND_ASSET_PATHS.nightlyIosIconPng),
   iosIcon: fromRepoRoot(BRAND_ASSET_PATHS.nightlyIconComposerProject),
   splashIcon: fromRepoRoot(BRAND_ASSET_PATHS.nightlyIosIconPng),
+  splashIconDark: fromRepoRoot(BRAND_ASSET_PATHS.nightlyIosIconPng),
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#111533",
   androidAdaptiveBackgroundImage: "./assets/android-icon-background-nightly.png",
@@ -70,7 +72,9 @@ const PREVIEW_ASSETS = {
 const RELEASE_ASSETS = {
   appIcon: "./assets/raincode/icon-1024.png",
   iosIcon: "./assets/raincode/icon-1024.png",
-  splashIcon: "./assets/raincode/icon-1024.png",
+  // The bare mark on the app's own ground, not the icon's square.
+  splashIcon: "./assets/raincode/splash-light.png",
+  splashIconDark: "./assets/raincode/splash-dark.png",
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#000000",
   androidAdaptiveBackgroundImage: undefined,
@@ -335,7 +339,12 @@ const config: ExpoConfig = {
       "expo-font",
       {
         ios: {
-          fonts: [dmSansFonts.regular, dmSansFonts.medium, dmSansFonts.bold],
+          fonts: [
+            dmSansFonts.regular,
+            dmSansFonts.medium,
+            dmSansFonts.bold,
+            "./assets/fonts/Doto-Black.ttf",
+          ],
         },
         android: {
           fonts: [
@@ -355,6 +364,10 @@ const config: ExpoConfig = {
                 { path: dmSansFonts.bold, weight: 400 },
                 { path: dmSansFonts.bold, weight: 700 },
               ],
+            },
+            {
+              fontFamily: "Doto-Black",
+              fontDefinitions: [{ path: "./assets/fonts/Doto-Black.ttf", weight: 400 }],
             },
           ],
         },
@@ -421,11 +434,11 @@ const config: ExpoConfig = {
       {
         image: variant.assets.splashIcon,
         resizeMode: "contain",
-        backgroundColor: "#ffffff",
-        imageWidth: 220,
+        backgroundColor: "#f5f5f5",
+        imageWidth: 160,
         dark: {
-          image: variant.assets.splashIcon,
-          backgroundColor: "#0a0a0a",
+          image: variant.assets.splashIconDark,
+          backgroundColor: "#0b0b0d",
         },
         android: {
           // Android 12+ masks the central two thirds of the 288dp canvas; adaptive layers avoid clipped corners.

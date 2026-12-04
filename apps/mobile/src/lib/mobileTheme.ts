@@ -16,9 +16,106 @@ import {
 } from "@t3tools/shared/themePreview";
 
 export const DEFAULT_MOBILE_THEME_ID = MOBILE_DEFAULT_THEME_ID;
-const RAINCODE_ACCENT = "#7c6eff";
-// Deeper under white labels, which need 4.5:1; #7c6eff gives 3.8:1.
-const RAINCODE_ACCENT_FILL = "#6a5af0";
+// RainCode: TenonHarness's greys with monsoon blue as the one signal colour.
+const RAINCODE_LIGHT_COLORS: ThemeColors = {
+  ...T3_CODE_LIGHT_THEME_COLORS,
+  canvas: "#f5f5f5",
+  chrome: "#f5f5f5",
+  toolbar: "#f5f5f5",
+  toolbarForeground: "#0f0e12",
+  toolbarBorder: "#e5e5e5",
+  toolbarControl: "#e5e5e5",
+  toolbarControlForeground: "#0f0e12",
+  // getMobileThemeVariables draws the default theme's grouped cards with this.
+  toolbarControlHover: "#ffffff",
+  surface: "#ffffff",
+  surfaceRaised: "#ffffff",
+  surfaceOverlay: "#ffffff",
+  text: "#0f0e12",
+  textMuted: "#4d4d4d",
+  border: "#e5e5e5",
+  input: "#cccccc",
+  focus: "#2b5cd8",
+  accent: "#2b5cd8",
+  secondary: "#e5e5e5",
+  secondaryForeground: "#0f0e12",
+  muted: "#ececec",
+  mutedForeground: "#4d4d4d",
+  placeholder: "#767676",
+  secondaryLabel: "#4d4d4d",
+  iconMuted: "#4d4d4d",
+  update: "#2b5cd8",
+  updateForeground: "#2b5cd8",
+  updateSurface: "#e3e9f8",
+  accentSurface: "#e5e5e5",
+  accentSurfaceForeground: "#0f0e12",
+  messageSurface: "#e5e5e5",
+  messageForeground: "#0f0e12",
+  messageAction: "#2b5cd8",
+  messageActionHover: "#2450bf",
+  codeBackground: "#ffffff",
+  codeForeground: "#272727",
+  sidebar: "#f5f5f5",
+  sidebarForeground: "#0f0e12",
+  sidebarMutedForeground: "#4d4d4d",
+  sidebarControlSurface: "#e5e5e5",
+  sidebarRowHover: "#ececec",
+  sidebarRowActive: "#ffffff",
+  sidebarRowSelected: "#ffffff",
+  sidebarBorder: "#e5e5e5",
+  terminalBackground: "#ffffff",
+  terminalForeground: "#272727",
+};
+const RAINCODE_DARK_COLORS: ThemeColors = {
+  ...T3_CODE_DARK_THEME_COLORS,
+  canvas: "#0b0b0d",
+  chrome: "#0b0b0d",
+  toolbar: "#0b0b0d",
+  toolbarForeground: "#f2f1ee",
+  toolbarBorder: "#232227",
+  toolbarControl: "#26252b",
+  toolbarControlForeground: "#f2f1ee",
+  toolbarControlHover: "#2e2d33",
+  surface: "#151418",
+  surfaceRaised: "#1c1b20",
+  surfaceOverlay: "#1c1b20",
+  text: "#f2f1ee",
+  textMuted: "#9a9a98",
+  border: "#232227",
+  input: "#2e2d33",
+  focus: "#3b6ef0",
+  accent: "#3b6ef0",
+  secondary: "#1c1b20",
+  secondaryForeground: "#f2f1ee",
+  muted: "#151418",
+  mutedForeground: "#9a9a98",
+  placeholder: "#9a9a98",
+  secondaryLabel: "#9a9a98",
+  iconMuted: "#9a9a98",
+  update: "#3b6ef0",
+  updateForeground: "#7fa3ff",
+  updateSurface: "#141c33",
+  accentSurface: "#1c1b20",
+  accentSurfaceForeground: "#f2f1ee",
+  messageSurface: "#1c1b20",
+  messageForeground: "#f2f1ee",
+  // White labels on #3b6ef0 reach only 4.4:1.
+  messageAction: "#2b5cd8",
+  messageActionHover: "#2b5cd8",
+  codeBackground: "#151418",
+  codeForeground: "#d9d9d6",
+  sidebar: "#0b0b0d",
+  sidebarForeground: "#f2f1ee",
+  sidebarMutedForeground: "#9a9a98",
+  sidebarControlSurface: "#151418",
+  sidebarRowHover: "#1c1b20",
+  // Grouped cards on dark use this.
+  sidebarRowActive: "#1c1b20",
+  sidebarRowSelected: "#1c1b20",
+  sidebarBorder: "#232227",
+  terminalBackground: "#0b0b0d",
+  terminalForeground: "#d9d9d6",
+};
 export const MOBILE_THEME_IDS = [...SHARED_MOBILE_THEME_IDS, "material-you"] as const;
 export type MobileThemeId = SharedMobileThemeId | "material-you";
 export type MobileThemeAppearance = ThemeAppearance;
@@ -456,15 +553,7 @@ export function getMobileThemeColors(
   appearance: MobileThemeAppearance,
 ): ThemeColors {
   if (themeId === DEFAULT_MOBILE_THEME_ID) {
-    const colors = appearance === "dark" ? T3_CODE_DARK_THEME_COLORS : T3_CODE_LIGHT_THEME_COLORS;
-    // RainCode: one violet accent, the web send key's glow.
-    return {
-      ...colors,
-      accent: RAINCODE_ACCENT,
-      focus: RAINCODE_ACCENT,
-      messageAction: RAINCODE_ACCENT_FILL,
-      messageActionHover: RAINCODE_ACCENT_FILL,
-    };
+    return appearance === "dark" ? RAINCODE_DARK_COLORS : RAINCODE_LIGHT_COLORS;
   }
   const theme = BUILT_IN_THEMES.find((candidate) => candidate.id === themeId) ?? T3_CHAT_THEME;
   return getThemeColorsForAppearance(theme, appearance) ?? theme.colors;

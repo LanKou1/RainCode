@@ -5704,5 +5704,13 @@
   "46d614fa7b4bf1e5": "Ejecuciones de flujos de trabajo",
   "b3227401c6176794": "Icono de la app",
   "d00f3e2dc069ab62": "Claro",
-  "1cc4cc4aab92b73b": "Oscuro"
+  "1cc4cc4aab92b73b": "Oscuro",
+  "070e8d2523890f69": "{count, plural, one {{count} hilo} other {{count} hilos}}",
+  "da63afc83300d7ed": "Ocultar hilos tranquilos",
+  "f2001fb613b94a32": "{count, plural, one {+{count} tranquilo} other {+{count} tranquilos}}",
+  "a650a322de4b0d43": "Te necesitan",
+  "1b957458802f25b1": "Trabajando",
+  "b960bed6357af1de": "Hechos hoy",
+  "9dde9bab778ed74b": "Te está esperando",
+  "89b5e8f3887812da": "Solicitud de invitado"
 }
