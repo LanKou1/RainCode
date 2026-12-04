@@ -1,4 +1,5 @@
 import type { ChatComposerProps } from "./ChatComposer";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
@@ -27,6 +28,7 @@ import { useStableCallback } from "../../hooks/useStableCallback";
 import {
   ComposerEffortColumn,
   ComposerPickerFooter,
+  PermissionsMenu,
   describeComposerEffort,
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
@@ -55,7 +57,7 @@ export function ComposerControlsBar(props: {
   promptUltrathink: PromptUltrathink;
   onPromptEdit: (edit: (prompt: string) => string) => void;
   effortDisplay: EffortDisplay;
-  contextUsedPercent: number | null;
+  contextWindow: ContextWindowSnapshot | null;
   contextWarningPercent: number;
   modelNamePreview: boolean;
   /** The strip under a new thread names the permissions, so the row does not repeat them. */
@@ -226,9 +228,10 @@ export function ComposerControlsBar(props: {
       triggerDetail={effort.detail}
       badge={{
         effort: effort.glyph,
-        contextUsedPercent: props.contextUsedPercent,
+        contextWindow: props.contextWindow,
         contextWarningPercent: props.contextWarningPercent,
         preview: props.modelNamePreview,
+        traits: traitsInput,
       }}
       triggerShortcuts={
         pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"
@@ -240,6 +243,14 @@ export function ComposerControlsBar(props: {
           runtimeMode={compatibleRuntimeMode}
           runtimeModeOptions={compatibleRuntimeModeOptions}
           onRuntimeModeChange={handleRuntimeModeChange}
+          contextWindow={props.contextWindow}
+        />
+      }
+      permissions={
+        <PermissionsMenu
+          runtimeMode={compatibleRuntimeMode}
+          options={compatibleRuntimeModeOptions}
+          onChange={handleRuntimeModeChange}
         />
       }
       terminalOpen={terminalOpen}

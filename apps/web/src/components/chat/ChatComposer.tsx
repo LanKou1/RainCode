@@ -1,4 +1,5 @@
 import { copySnapshot } from "./copySnapshot";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
@@ -413,8 +414,8 @@ export interface ChatComposerProps {
   canSteer: boolean;
   bannerItems: readonly ComposerBannerStackItem[];
   resumeCompactionTokens: number | null;
-  /** How much of the thread's context window is used, 0–100, when the provider reports it. */
-  contextUsedPercent: number | null;
+  /** The thread's context window, when the provider reports it. */
+  contextWindow: ContextWindowSnapshot | null;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -2729,7 +2730,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         handleRuntimeModeChange={handleRuntimeModeChange}
         composerControlsCollapsed={composerControlsCollapsed}
         effortDisplay={settings.effortDisplay}
-        contextUsedPercent={props.contextUsedPercent}
+        contextWindow={props.contextWindow}
         contextWarningPercent={settings.contextWarningPercent}
         modelNamePreview={settings.modelNamePreview}
         permissionsShownInStrip={props.permissionsShownInStrip}

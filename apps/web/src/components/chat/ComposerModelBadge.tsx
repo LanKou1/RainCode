@@ -15,7 +15,10 @@ import {
 
 const DOT_RADIUS = 10.6;
 
-/** Draws the ring between two angles, with the used share filled from the ring's start. */
+/**
+ * Draws the ring between two angles. The used share fills from the name's left end, down and
+ * across the bottom to the right, so it reads left to right.
+ */
 function paintRing(
   text: SVGTextElement,
   track: SVGPathElement | null,
@@ -26,11 +29,11 @@ function paintRing(
 ) {
   if (!track || !usedPath) return;
   const span = ringSpan(text.getComputedTextLength());
-  const fillTo = Math.min(to, span.start + (span.end - span.start) * ((usedPercent ?? 0) / 100));
+  const fillFrom = Math.max(from, span.end - (span.end - span.start) * ((usedPercent ?? 0) / 100));
   track.setAttribute("d", to - from > 0.5 ? arcPath(RING_RADIUS, from, to) : "");
   usedPath.setAttribute(
     "d",
-    usedPercent !== null && fillTo - from > 0.5 ? arcPath(RING_RADIUS, from, fillTo) : "",
+    usedPercent !== null && to - fillFrom > 0.5 ? arcPath(RING_RADIUS, fillFrom, to) : "",
   );
 }
 const DOT_STEP_DEGREES = 20;

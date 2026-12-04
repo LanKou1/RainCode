@@ -168,3 +168,842 @@
 [data-rc-key]:active {
   box-shadow: none;
 }
+
+/* The model dial: the badge grows up into it, and a swapped logo, name or model ring settles in. */
+[data-raincode-fan] [data-raincode-fan-swap] {
+  animation: raincode-fan-swap 260ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes raincode-fan-swap {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-raincode-fan] [data-raincode-fan-swap] {
+    animation: none;
+  }
+}
+
+/* The model dial's look. Its one signal colour is the app accent; context fills the ring in monsoon. */
+[data-raincode-fan] {
+  --fan-signal: #7c6eff;
+  --fan-lip: color-mix(in srgb, var(--foreground) 16%, transparent);
+  -webkit-app-region: no-drag;
+  transition:
+    scale 440ms cubic-bezier(0.2, 1.15, 0.4, 1),
+    opacity 160ms ease-out;
+}
+[data-raincode-fan][data-starting-style] {
+  scale: 0.16;
+  opacity: 0;
+}
+[data-raincode-fan][data-ending-style] {
+  scale: 0.16;
+  opacity: 0;
+  transition-duration: 200ms;
+  transition-timing-function: ease-in;
+}
+[data-raincode-fan] [data-fan-disc] {
+  background: var(--popover);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent),
+    0 20px 44px -18px rgb(0 0 0 / 0.32);
+}
+[data-raincode-fan] [data-fan-ring] {
+  stroke: color-mix(in srgb, var(--foreground) 10%, transparent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+[data-raincode-fan] [data-fan-ring="used"] {
+  transition: stroke 200ms;
+}
+/* Model names ride the inside of the ring; turning it rotates each one to its new place. */
+[data-raincode-fan] [data-fan-name] {
+  cursor: pointer;
+  font-family: Archivo, var(--font-sans);
+  font-weight: 300;
+  fill: var(--muted-foreground);
+  transition:
+    transform 380ms cubic-bezier(0.25, 1.2, 0.45, 1),
+    opacity 240ms ease-out,
+    fill 160ms;
+}
+[data-raincode-fan] [data-fan-name]:hover {
+  fill: var(--foreground);
+}
+[data-raincode-fan] [data-fan-name="top"] {
+  font-weight: 400;
+  fill: var(--foreground);
+}
+[data-raincode-fan] [data-fan-name][aria-disabled] {
+  cursor: default;
+  fill-opacity: 0.45;
+}
+[data-raincode-fan] [data-fan-dot] {
+  fill: var(--fan-signal);
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-caps] {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+[data-raincode-fan] tspan[data-fan-caps] {
+  fill: var(--fan-signal);
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-caps="signal"] {
+  color: var(--fan-signal);
+}
+[data-raincode-fan] [data-fan-title] {
+  font-family: Archivo, var(--font-sans);
+  font-weight: 300;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+/* The logo in the middle is a raised key: pressing it takes the model at the top. */
+[data-raincode-fan] [data-fan-provider="front"] {
+  background: var(--popover);
+  box-shadow:
+    0 2px 0 var(--fan-lip),
+    0 6px 16px -6px rgb(0 0 0 / 0.25);
+  transition:
+    translate 100ms,
+    box-shadow 100ms;
+}
+[data-raincode-fan] [data-fan-provider="front"]:active {
+  translate: 0 2px;
+  box-shadow: 0 0 0 var(--fan-lip);
+}
+[data-raincode-fan] [data-fan-provider="front"]:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ring),
+    0 2px 0 var(--fan-lip);
+}
+[data-raincode-fan] [data-fan-provider="side"] {
+  cursor: pointer;
+  background: var(--popover);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--foreground) 7%, transparent),
+    0 6px 14px -8px rgb(0 0 0 / 0.3);
+}
+[data-raincode-fan] [data-fan-provider="side"] > * {
+  opacity: 0.5;
+  transition: opacity 160ms;
+}
+[data-raincode-fan] [data-fan-provider="side"]:hover > * {
+  opacity: 1;
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-effort-dot] {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 20%, transparent);
+  transition:
+    transform 150ms,
+    background-color 150ms;
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-effort-dot="on"] {
+  background: var(--fan-signal);
+}
+:is([data-raincode-fan], [data-raincode-panel]) button:hover > [data-fan-effort-dot],
+:is([data-raincode-fan], [data-raincode-panel]) button:focus-visible > [data-fan-effort-dot] {
+  transform: scale(1.5);
+}
+/* Keys with a lip: pressed (no lip, sunk 2px) when on. */
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key] {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  box-shadow: 0 2px 0 var(--fan-lip);
+  transition:
+    translate 100ms,
+    box-shadow 100ms,
+    color 100ms;
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key]:hover {
+  color: var(--foreground);
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key]:active,
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key="on"] {
+  translate: 0 2px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.15);
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key="on"] {
+  color: var(--fan-signal);
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key="on"] .lucide-zap {
+  fill: currentColor;
+}
+:is([data-raincode-fan], [data-raincode-panel]) [data-fan-key]:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--ring),
+    0 2px 0 var(--fan-lip);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-raincode-fan],
+  [data-raincode-fan] [data-fan-name] {
+    transition: none;
+  }
+}
+
+/* While the dial is open the badge has become it, so the badge itself steps aside. */
+[data-chat-provider-model-picker] [data-composer-model-badge] {
+  transition:
+    scale 360ms cubic-bezier(0.25, 1.3, 0.45, 1),
+    opacity 200ms ease-out 60ms;
+}
+[data-chat-provider-model-picker][data-popup-open] [data-composer-model-badge] {
+  scale: 1.6;
+  opacity: 0;
+  transition:
+    scale 260ms ease-in,
+    opacity 140ms ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-provider-model-picker] [data-composer-model-badge],
+  [data-chat-provider-model-picker][data-popup-open] [data-composer-model-badge] {
+    transition: none;
+  }
+}
+
+/* The model panel is the input box turned into the knob's dark screen: it sits exactly on the composer, bottom
+   edges together, and grows up out of it. Nothing reflows; it opens and folds back with a clip. */
+/* The badge fades out in place while the panel stands over it, and settles back once the panel has folded
+   away. Opacity, not display: none, so it keeps measuring its name for the ring's gap. */
+/* The trigger keeps its size (the panel is anchored to it); the badge inside shrinks, and springs back. */
+[data-chat-provider-model-picker][data-panel-away] {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+[data-chat-provider-model-picker] {
+  transition:
+    opacity 160ms ease-out,
+    background-color 150ms,
+    color 150ms;
+}
+[data-chat-provider-model-picker][data-panel-away] [data-composer-model-badge] {
+  scale: 0.7;
+  opacity: 1;
+  transition: none;
+}
+[data-raincode-panel] {
+  --fan-signal: #7c6eff;
+  --fan-lip: rgb(0 0 0 / 0.55);
+  /* The screen is dark in both themes, so its contents take dark tokens. */
+  --foreground: #e8e6e1;
+  --muted-foreground: #8f8e8b;
+  --popover: #25242b;
+  --muted: #25242b;
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-popover: var(--popover);
+  width: var(--anchor-width);
+  min-height: var(--anchor-height);
+  border-radius: 24px;
+  background: #141318;
+  color: var(--foreground);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 10px 30px -14px rgb(0 0 0 / 0.5);
+  clip-path: inset(0 0 0 0 round 24px);
+  transition:
+    clip-path 340ms cubic-bezier(0.3, 1, 0.4, 1),
+    opacity 140ms ease-out;
+}
+/* It starts as the input box itself, then rises. */
+[data-raincode-panel][data-starting-style] {
+  clip-path: inset(calc(100% - var(--anchor-height)) 0 0 0 round 24px);
+  opacity: 0;
+}
+/* Going back: the contents leave first, then it sinks back to the input box and fades into it. */
+[data-raincode-panel][data-ending-style] {
+  clip-path: inset(calc(100% - var(--anchor-height)) 0 0 0 round 24px);
+  opacity: 0;
+  transition:
+    clip-path 260ms cubic-bezier(0.5, 0, 0.2, 1) 40ms,
+    opacity 140ms ease-in 180ms;
+}
+[data-raincode-panel][data-ending-style] [data-panel-body] {
+  opacity: 0;
+  transition: opacity 90ms ease-in;
+}
+[data-raincode-panel] [data-panel-context-track] {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  overflow: hidden;
+}
+[data-raincode-panel] [data-panel-context-fill] {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-radius: 999px;
+}
+/* The badge's logo, name and effort shoot out of the corner up into the header; the rest settles after. */
+[data-raincode-panel] [data-panel-rise] {
+  animation: raincode-panel-rise 300ms ease-out 160ms both;
+}
+@keyframes raincode-panel-rise {
+  from {
+    translate: 0 6px;
+    opacity: 0;
+  }
+}
+[data-raincode-panel] [data-panel-provider] {
+  opacity: 0.55;
+  transition:
+    opacity 120ms,
+    background-color 120ms;
+}
+[data-raincode-panel] [data-panel-provider]:hover {
+  opacity: 1;
+}
+[data-raincode-panel] [data-panel-provider="front"] {
+  opacity: 1;
+  background: var(--popover);
+  box-shadow:
+    0 2px 0 var(--fan-lip),
+    0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+[data-raincode-panel] [data-panel-row] {
+  font-family: Archivo, var(--font-sans);
+  font-weight: 300;
+  color: color-mix(in srgb, var(--foreground) 82%, transparent);
+  transition: background-color 100ms;
+}
+[data-raincode-panel] [data-panel-row][data-highlighted] {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+[data-raincode-panel] [data-panel-row][data-panel-model="current"] {
+  font-weight: 400;
+  color: var(--foreground);
+}
+[data-raincode-panel] [data-panel-row][aria-disabled] {
+  opacity: 0.4;
+}
+[data-raincode-panel] [data-panel-row]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+[data-raincode-panel] [data-fan-dot] {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fan-signal);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-raincode-panel],
+  [data-raincode-panel] [data-panel-body],
+  [data-raincode-panel] [data-panel-rise],
+  [data-chat-provider-model-picker] {
+    transition: none;
+    animation: none;
+  }
+}
+[data-raincode-panel] [data-panel-search-row] {
+  background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  transition: background-color 120ms;
+}
+[data-raincode-panel] [data-panel-search-row]:focus-within {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+[data-raincode-panel] [data-panel-search]::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.7;
+}
+/* Marks the provider in use while another one is being browsed. */
+[data-raincode-panel] [data-panel-in-use] {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 999px;
+  background: var(--fan-signal);
+}
+/* In the dark the key lips are shadows, not highlights. */
+.dark :is([data-raincode-fan], [data-raincode-panel]) {
+  --fan-lip: rgb(0 0 0 / 0.55);
+}
+[data-raincode-panel] [data-panel-provider="front"] {
+  background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  box-shadow:
+    0 2px 0 var(--fan-lip),
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+/* The badge as a knob (after the Tenon effort knob). Held, it grows into a grey key with two scales round it,
+   models outside and effort inside, and the composer's input turns into its screen. */
+/* The badge steps aside while the knob is out, and springs back in as the knob shrinks into it. */
+[data-composer-model-knob] [data-composer-model-badge] {
+  transition:
+    opacity 180ms ease-out 120ms,
+    scale 380ms cubic-bezier(0.25, 1.4, 0.45, 1) 100ms;
+}
+[data-composer-model-knob][data-held] [data-composer-model-badge] {
+  opacity: 0;
+  scale: 0.6;
+  transition: none;
+}
+[data-knob-dial] {
+  --knob-signal: #7c6eff;
+  animation: raincode-knob-grow 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+/* It rises out of the badge into place as it grows, and sinks back into it on the way out. */
+@keyframes raincode-knob-grow {
+  from {
+    opacity: 0;
+    scale: 0.45;
+    translate: var(--knob-from);
+  }
+}
+/* Let go, and the knob and its scales fold back down into the badge. */
+[data-knob-dial][data-closing] {
+  animation: raincode-knob-shrink 220ms cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+@keyframes raincode-knob-shrink {
+  to {
+    opacity: 0;
+    scale: 0.4;
+    translate: var(--knob-from);
+  }
+}
+/* The scales sit on the dark screen, so they are drawn light. */
+[data-knob-dial] [data-knob-track] {
+  stroke: rgb(255 255 255 / 0.12);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* Three states that never look alike: the rest are small and dim, the one you're on wears a hollow violet
+   ring, the one you're pointing at is a large bright dot with a glow. */
+[data-knob-dial] [data-knob-detent] {
+  fill: rgb(255 255 255 / 0.32);
+  transition:
+    r 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    fill 140ms;
+}
+[data-knob-dial] [data-knob-detent="under"] {
+  fill: color-mix(in srgb, var(--knob-signal) 55%, rgb(255 255 255 / 0.2));
+}
+[data-knob-dial] [data-knob-detent="current"] {
+  fill: #c9c2ff;
+}
+[data-knob-dial] [data-knob-current] {
+  stroke: var(--knob-signal);
+  stroke-width: 1.5;
+}
+[data-knob-dial] [data-knob-detent="aimed"] {
+  fill: #ffffff;
+  stroke: var(--knob-signal);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px var(--knob-signal));
+}
+/* The scale you aren't turning steps back, so it's plain which one you're on. */
+[data-knob-dial] [data-knob-scale] {
+  opacity: 0.45;
+  transition: opacity 160ms;
+}
+[data-knob-dial] [data-knob-scale="turning"] {
+  opacity: 1;
+}
+/* The key: grey, with a lip; only the needle layer turns, so the lip doesn't swing. */
+[data-knob-dial] [data-knob-key] {
+  background: var(--muted);
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--foreground) 22%, transparent),
+    0 8px 18px -8px rgb(0 0 0 / 0.35);
+}
+.dark [data-knob-dial] [data-knob-key] {
+  box-shadow:
+    0 2px 0 rgb(0 0 0 / 0.6),
+    0 8px 18px -8px rgb(0 0 0 / 0.6);
+}
+[data-knob-dial] [data-knob-needle] {
+  transition: rotate 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-knob-dial] [data-knob-needle] > span {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--foreground);
+}
+/* The screen: a dark readout over the input, lit left to right, that stays a beat after you let go. */
+[data-knob-screen] {
+  border-radius: 24px;
+  background: #141318;
+  color: #e8e6e1;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 10px 30px -14px rgb(0 0 0 / 0.5);
+  clip-path: inset(0 0 0 0 round 24px);
+  transition: clip-path 240ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Only a start frame: it lights up to whatever the screen's clip is now (full, or off the badge). */
+  animation: raincode-knob-screen 260ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+@keyframes raincode-knob-screen {
+  from {
+    clip-path: inset(0 100% 0 0 round 24px);
+  }
+}
+/* Let go, and the screen pulls back off the badge's corner, so the badge is seen springing back. */
+[data-knob-screen][data-released] {
+  clip-path: inset(0 0 0 var(--knob-left) round 24px);
+}
+/* After its beat, the screen un-lights right to left, back toward the badge, and the input shows again. */
+[data-knob-screen][data-closing] {
+  animation: raincode-knob-screen-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes raincode-knob-screen-out {
+  to {
+    clip-path: inset(0 calc(100% - var(--knob-left)) 0 var(--knob-left) round 24px);
+    opacity: 0.4;
+  }
+}
+[data-knob-screen] [data-knob-number] {
+  font-family: Archivo, var(--font-sans);
+  font-weight: 200;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+}
+[data-knob-screen] [data-knob-dim] {
+  color: #4a4950;
+  font-size: 18px;
+}
+[data-knob-screen] [data-knob-word] {
+  font-family: Archivo, var(--font-sans);
+  font-weight: 200;
+  font-size: 19px;
+}
+[data-knob-screen] [data-knob-why] {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #b9b8b4;
+}
+[data-knob-screen] [data-knob-meter] {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f8e8b;
+}
+[data-knob-screen] [data-knob-segment] {
+  width: 14px;
+  height: 4px;
+  border-radius: 1px;
+  background: #2a2930;
+}
+[data-knob-screen] [data-knob-segment="on"] {
+  background: #e8e6e1;
+}
+[data-knob-screen] [data-knob-tag] {
+  padding: 2px 6px;
+  border: 1px solid #7c6eff;
+  border-radius: 3px;
+  color: #a79dff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-knob-screen] [data-knob-flip] {
+  animation: raincode-knob-flip 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes raincode-knob-flip {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-knob-dial],
+  [data-knob-screen],
+  [data-knob-screen] [data-knob-flip] {
+    animation: none;
+  }
+  /* Exits still need to finish, so they run instantly instead of not at all. */
+  [data-knob-dial][data-closing],
+  [data-knob-screen][data-closing] {
+    animation-duration: 1ms;
+  }
+  [data-composer-model-knob] [data-composer-model-badge] {
+    transition: none;
+  }
+  [data-knob-dial] [data-knob-needle],
+  [data-knob-dial] [data-knob-detent] {
+    transition: none;
+  }
+}
+/* The panel's effort switch: every level named, the current one raised on a key, the ones under it faintly lit. */
+[data-raincode-panel] [data-panel-effort-section],
+[data-raincode-panel] [data-panel-footer] {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+/* The effort slider: a thick pill the fill pours along, with the thumb riding inside it. The native range sits on
+   top, invisible, its thumb as wide as the pill is tall, so its steps land on the drawn detents. Fill and thumb
+   spring a touch past each detent; a ring pulses off the thumb on change. */
+[data-raincode-panel] [data-panel-slider] input {
+  appearance: none;
+  background: transparent;
+}
+[data-raincode-panel] [data-panel-slider] input::-webkit-slider-thumb {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+}
+[data-raincode-panel] [data-panel-slider] input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+}
+[data-raincode-panel] [data-panel-slider][data-locked] {
+  opacity: 0.45;
+}
+[data-raincode-panel] [data-panel-slider-track] {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+}
+[data-raincode-panel] [data-panel-slider-fill] {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: calc(28px + var(--effort-at) * (100% - 28px));
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fan-signal) 30%, #141318),
+    var(--fan-signal)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 16px color-mix(in srgb, var(--fan-signal) 35%, transparent);
+  transition: width 380ms cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+[data-raincode-panel] [data-panel-slider-rail] {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 14px;
+}
+[data-raincode-panel] [data-panel-slider-tick] {
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.2);
+  transition: background-color 200ms;
+}
+[data-raincode-panel] [data-panel-slider-tick="lit"] {
+  background: rgb(255 255 255 / 0.55);
+}
+[data-raincode-panel] [data-panel-slider-thumb] {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--effort-at) * 100%);
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 999px;
+  background: linear-gradient(#ffffff, #e6e2ff);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.35),
+    0 0 12px 1px color-mix(in srgb, var(--fan-signal) 55%, transparent);
+  transition:
+    left 380ms cubic-bezier(0.3, 1.35, 0.5, 1),
+    scale 160ms ease-out,
+    box-shadow 160ms;
+}
+[data-raincode-panel] [data-panel-slider]:hover [data-panel-slider-thumb] {
+  scale: 1.06;
+}
+[data-raincode-panel] [data-panel-slider]:has(input:active) [data-panel-slider-thumb] {
+  scale: 0.9;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 0 18px 3px color-mix(in srgb, var(--fan-signal) 70%, transparent);
+}
+[data-raincode-panel] [data-panel-slider]:has(input:focus-visible) [data-panel-slider-track] {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+[data-raincode-panel] [data-panel-slider-pulse] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: raincode-slider-pulse 560ms ease-out both;
+}
+@keyframes raincode-slider-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--fan-signal) 70%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--fan-signal) 0%, transparent);
+  }
+}
+[data-raincode-panel] [data-panel-slider-label] {
+  font-family: Archivo, var(--font-sans);
+  color: var(--muted-foreground);
+  transition: color 160ms;
+}
+[data-raincode-panel] [data-panel-slider-label]:hover:not(:disabled) {
+  color: var(--foreground);
+}
+[data-raincode-panel] [data-panel-slider-label="under"] {
+  color: color-mix(in srgb, var(--fan-signal) 60%, var(--foreground));
+}
+[data-raincode-panel] [data-panel-slider-label="on"] {
+  color: var(--foreground);
+  font-weight: 500;
+}
+[data-raincode-panel] [data-panel-effort-now] {
+  font-family: Archivo, var(--font-sans);
+  font-size: 12px;
+  color: var(--foreground);
+  animation: raincode-effort-now 240ms ease-out both;
+}
+@keyframes raincode-effort-now {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-raincode-panel] [data-panel-slider-fill],
+  [data-raincode-panel] [data-panel-slider-thumb],
+  [data-raincode-panel] [data-panel-slider-pulse],
+  [data-raincode-panel] [data-panel-effort-now] {
+    transition: none;
+    animation: none;
+  }
+}
+/* The badge's context ring rides the knob's rim, then unrolls into a bar out to the middle of the composer, like
+   tape off a reel: it pays out from the bottom as the bar grows, and the used part, riding the loose end, goes
+   last. Let go, and it winds back up before the knob folds into the badge. */
+[data-knob-tape] [data-knob-tape-ring] {
+  --tape-dash: 100;
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 0 var(--tape-dash) 100;
+  animation: raincode-tape-drain 260ms cubic-bezier(0.33, 0.6, 0.67, 0.87) 80ms both;
+}
+[data-knob-tape] [data-knob-tape-ring="used"] {
+  --tape-dash: var(--knob-used);
+}
+[data-knob-tape] [data-knob-tape-track],
+[data-knob-tape] [data-knob-tape-fill] {
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+[data-knob-tape] [data-knob-tape-track] {
+  stroke: rgb(255 255 255 / 0.14);
+}
+/* It starts as the knob appears, so it follows the hold. */
+[data-knob-tape] [data-knob-tape-line] {
+  animation: raincode-tape-out 480ms 80ms both;
+}
+/* A drained ring is a zero-length dash, which round caps would still draw as a dot, so it hides once empty. */
+@keyframes raincode-tape-drain {
+  to {
+    stroke-dasharray: 0 100 var(--tape-dash) 100;
+    visibility: hidden;
+  }
+}
+/* One throw, cubic-bezier(0.33, 1, 0.68, 1), cut where the ring runs out: until then the bar unrolls with its tail
+   on the reel (the drain shares that first half), then the whole bar slides free and coasts to
+   rest. The halves meet at the same speed, so it never stalls. */
+@keyframes raincode-tape-out {
+  from {
+    scale: 0 1;
+    animation-timing-function: cubic-bezier(0.33, 0.6, 0.67, 0.87);
+  }
+  54% {
+    scale: var(--tape-keep) 1;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.34, 1, 0.68, 1);
+  }
+  to {
+    scale: var(--tape-keep) 1;
+    translate: var(--tape-gap) 0;
+  }
+}
+/* Winding back is the same in reverse: the bar slides back onto the reel, then winds in as the ring fills. The
+   slide's speed matches the wind's start, so this doesn't stall either. */
+[data-knob-dial][data-closing] [data-knob-tape-line] {
+  animation: raincode-tape-in 220ms both;
+}
+[data-knob-dial][data-closing] [data-knob-tape-ring] {
+  animation: raincode-tape-fill 140ms cubic-bezier(0.5, 0.1, 0.8, 0.6) 80ms both;
+}
+@keyframes raincode-tape-in {
+  from {
+    scale: var(--tape-keep) 1;
+    translate: var(--tape-gap) 0;
+    animation-timing-function: linear;
+  }
+  36% {
+    scale: var(--tape-keep) 1;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.5, 0.1, 0.8, 0.6);
+  }
+  to {
+    scale: 0 1;
+    translate: 0 0;
+  }
+}
+@keyframes raincode-tape-fill {
+  from {
+    stroke-dasharray: 0 100 var(--tape-dash) 100;
+    visibility: hidden;
+  }
+}
+/* With a tape to wind in, the knob waits for it before folding away, and the badge comes back after that. */
+[data-knob-dial][data-closing]:has([data-knob-tape]) {
+  animation-delay: 180ms;
+}
+[data-composer-model-knob][data-tape] [data-composer-model-badge] {
+  transition-delay: 300ms, 280ms;
+}
+[data-knob-screen] [data-knob-context-label] {
+  position: absolute;
+  translate: 10px -50%;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #8f8e8b;
+  animation: raincode-knob-label-in 220ms ease-out 320ms both;
+}
+[data-knob-screen] [data-knob-context-label][data-roll-back] {
+  animation: raincode-knob-label-out 120ms ease-in both;
+}
+@keyframes raincode-knob-label-in {
+  from {
+    opacity: 0;
+    translate: 6px -50%;
+  }
+}
+@keyframes raincode-knob-label-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-knob-tape] [data-knob-tape-ring],
+  [data-knob-tape] [data-knob-tape-line],
+  [data-knob-screen] [data-knob-context-label] {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

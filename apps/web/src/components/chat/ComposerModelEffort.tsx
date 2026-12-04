@@ -4,6 +4,8 @@ import {
   isReasoningControl,
   selectableProviderOptionChoices,
 } from "@t3tools/client-runtime/model-traits";
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import { ContextWindowRow } from "./ThreadDetailsUsage";
 import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
@@ -151,7 +153,17 @@ export function describeComposerEffort(
       modelSelection,
       traits.reportedModelSelection,
     );
-  const dots = glyph ? { count: glyph.count, filled: glyph.filled } : null;
+  // The badge's dots count every level the picker offers, Max included, lit up to the current one,
+  // the same as the picker's own dots.
+  const levels = reasoning?.type === "select" ? selectableProviderOptionChoices(reasoning) : [];
+  const currentLevel =
+    reasoning?.type === "select"
+      ? getDescriptorStringValue(reasoning, modelSelection, traits.reportedModelSelection)
+      : null;
+  const dots =
+    levels.length >= 2
+      ? { count: levels.length, filled: levels.findIndex((level) => level.id === currentLevel) + 1 }
+      : null;
   if (!word && !glyph && !fast && !display.ultracode && !contextWindow)
     return { suffix: null, detail: display.label, glyph: dots };
   return {
@@ -684,7 +696,7 @@ function UltracodeControl(props: { traits: TraitsSelectionInput }) {
 }
 
 /** Permissions change rarely, so the footer names the mode and nests the choice in a menu. */
-function PermissionsMenu(props: {
+export function PermissionsMenu(props: {
   runtimeMode: RuntimeMode;
   options: ReadonlyArray<RuntimeModeOption>;
   onChange: (mode: RuntimeMode) => void;
@@ -732,9 +744,15 @@ export function ComposerPickerFooter(props: {
   runtimeMode: RuntimeMode;
   runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   onRuntimeModeChange: (mode: RuntimeMode) => void;
+  contextWindow?: ContextWindowSnapshot | null;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2">
+      {props.contextWindow ? (
+        <div className="-ml-2.5 min-w-40 flex-1">
+          <ContextWindowRow usage={props.contextWindow} />
+        </div>
+      ) : null}
       {props.traits ? <SpeedControl traits={props.traits} /> : null}
       {props.traits ? <UltracodeControl traits={props.traits} /> : null}
       <PermissionsMenu
