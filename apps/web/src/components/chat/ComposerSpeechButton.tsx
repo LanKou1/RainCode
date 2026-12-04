@@ -139,6 +139,7 @@ export function ComposerSpeechButton(props: {
         onClick={() => {
           if (!props.disabled) props.onStart();
         }}
+        data-composer-dictate=""
         className="shrink-0"
       >
         <MicIcon />

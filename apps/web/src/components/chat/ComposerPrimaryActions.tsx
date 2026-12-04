@@ -173,6 +173,7 @@ function StopGenerationButton({
             onInterrupt();
           }}
           aria-label={stopPhase === "pending" ? gt("Stopping") : gt("Stop generation")}
+          data-composer-stop=""
         />
       }
       label={
@@ -462,6 +463,8 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
       }
       aria-label={submitStatus ?? submitLabel}
       aria-busy={isBusyOrHeld || undefined}
+      data-composer-send=""
+      data-empty={(!hasSendableContent && !showResume) || undefined}
     >
       {stageBackdropVariant ? (
         <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
