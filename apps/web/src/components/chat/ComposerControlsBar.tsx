@@ -243,7 +243,6 @@ export function ComposerControlsBar(props: {
           runtimeMode={compatibleRuntimeMode}
           runtimeModeOptions={compatibleRuntimeModeOptions}
           onRuntimeModeChange={handleRuntimeModeChange}
-          contextWindow={props.contextWindow}
         />
       }
       permissions={

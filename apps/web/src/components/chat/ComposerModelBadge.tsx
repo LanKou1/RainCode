@@ -1,6 +1,10 @@
+import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import type { ProviderDriverKind } from "@t3tools/contracts";
+import { useGT, useLocale, useMessages } from "gt-react";
 import { useId, useLayoutEffect, useRef } from "react";
 
+import { formatContextWindowTokens } from "../../lib/contextWindow";
+import { formatContextWindowCompactionMessage } from "./compaction.logic";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import {
   BADGE_CENTER,
@@ -240,5 +244,42 @@ export function ComposerModelBadge(props: {
         />
       </span>
     </span>
+  );
+}
+
+/** The badge's tooltip: the context window spelled out, in the thread details panel's words. */
+export function ContextWindowDetails({ usage }: { readonly usage: ContextWindowSnapshot }) {
+  const gt = useGT();
+  const m = useMessages();
+  const locale = useLocale();
+  const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
+  const used =
+    maxTokens !== null && usage.usedPercentage !== null
+      ? Math.round(Math.max(0, Math.min(100, usage.usedPercentage)))
+      : null;
+  const threshold = usage.autoCompactThreshold ?? null;
+  return (
+    <>
+      <span className="text-foreground">
+        {used !== null
+          ? gt("Context: {used}% used", { used })
+          : gt("Context: {usedTokens} tokens used", {
+              usedTokens: formatContextWindowTokens(usage.usedTokens),
+            })}
+      </span>
+      {maxTokens !== null ? (
+        <span className="text-muted-foreground">
+          {gt("{used} of {max} tokens", {
+            used: usage.usedTokens.toLocaleString(locale),
+            max: maxTokens.toLocaleString(locale),
+          })}
+        </span>
+      ) : null}
+      {threshold !== null && threshold > 0 ? (
+        <span className="text-muted-foreground">
+          {formatContextWindowCompactionMessage(threshold, m)}
+        </span>
+      ) : null}
+    </>
   );
 }

@@ -19,7 +19,7 @@ import { registerModelPickerContent } from "../../modelPickerVisibility";
 import { isProviderInstancePickerReady, type ProviderInstanceEntry } from "../../providerInstances";
 import { contextHeat } from "./ComposerModelBadge.logic";
 import { type PanelRow, searchPanelRows } from "./ComposerModelPanel.logic";
-import { type FanModel, useFanControls } from "./ComposerModelFan";
+import { type PickerModel, usePickerControls } from "./composerModelPicker";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
 import type { TraitsSelectionInput } from "./TraitsPicker";
@@ -45,7 +45,7 @@ export function ComposerModelPanelPopup(props: {
   footer?: ReactNode;
   layerProps: Partial<ComponentProps<typeof PopoverPrimitive.Popup>>;
   providers: ReadonlyArray<ProviderInstanceEntry>;
-  modelsFor: (entry: ProviderInstanceEntry) => ReadonlyArray<FanModel>;
+  modelsFor: (entry: ProviderInstanceEntry) => ReadonlyArray<PickerModel>;
   activeInstanceId: ProviderInstanceId;
   activeModel: string;
   onPick: (instanceId: ProviderInstanceId, model: string, close: boolean) => void;
@@ -102,7 +102,7 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
     entry,
     models: isProviderInstancePickerReady(entry) ? props.modelsFor(entry) : [],
   }));
-  const isCurrent = (entry: ProviderInstanceEntry, model: FanModel) =>
+  const isCurrent = (entry: ProviderInstanceEntry, model: PickerModel) =>
     entry.instanceId === props.activeInstanceId && model.slug === props.activeModel;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
   useLayoutEffect(() => registerModelPickerContent(), []);
@@ -313,7 +313,6 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
           <div
             key={searching ? "search" : (frontEntry?.instanceId ?? "")}
             className="flex flex-col"
-            data-raincode-fan-swap=""
           >
             {rows.map((row, index) => (
               <SharedTooltipTrigger
@@ -408,7 +407,7 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
  */
 function PanelEffort(props: { traits: TraitsSelectionInput }) {
   const gt = useGT();
-  const controls = useFanControls(props.traits);
+  const controls = usePickerControls(props.traits);
   const effort = controls?.effort;
   if (!effort) return null;
   const { levels } = effort;
@@ -488,7 +487,7 @@ function PanelEffort(props: { traits: TraitsSelectionInput }) {
 }
 
 function PanelKeys(props: { traits: TraitsSelectionInput }) {
-  const controls = useFanControls(props.traits);
+  const controls = usePickerControls(props.traits);
   if (!controls) return null;
   const { speedKey, ultraKey } = controls;
   return (

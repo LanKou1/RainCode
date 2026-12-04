@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import type { FanModel } from "./ComposerModelFan";
+import type { PickerModel } from "./composerModelPicker";
 import { searchPanelRows } from "./ComposerModelPanel.logic";
 
-const model = (slug: string, label: string): FanModel => ({
+const model = (slug: string, label: string): PickerModel => ({
   slug,
   label,
   isNew: false,

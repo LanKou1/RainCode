@@ -1,17 +1,17 @@
 import type { ProviderInstanceEntry } from "../../providerInstances";
-import type { FanModel } from "./ComposerModelFan";
+import type { PickerModel } from "./composerModelPicker";
 
 export interface PanelRow {
   readonly entry: ProviderInstanceEntry;
-  readonly model: FanModel;
+  readonly model: PickerModel;
   readonly current: boolean;
 }
 
 /** Rows whose provider and model name hold every word typed, in picker order. */
 export function searchPanelRows(
   query: string,
-  providers: ReadonlyArray<{ entry: ProviderInstanceEntry; models: ReadonlyArray<FanModel> }>,
-  isCurrent: (entry: ProviderInstanceEntry, model: FanModel) => boolean,
+  providers: ReadonlyArray<{ entry: ProviderInstanceEntry; models: ReadonlyArray<PickerModel> }>,
+  isCurrent: (entry: ProviderInstanceEntry, model: PickerModel) => boolean,
 ): PanelRow[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return providers.flatMap(({ entry, models }) =>

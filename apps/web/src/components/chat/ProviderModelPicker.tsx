@@ -6,7 +6,6 @@ import {
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import { ContextWindowDetails } from "./ThreadDetailsUsage";
 import { RegistryContext } from "@effect/atom-react";
 import { T, useGT } from "gt-react";
 import {
@@ -27,7 +26,7 @@ import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPick
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { ComposerModelBadge } from "./ComposerModelBadge";
+import { ComposerModelBadge, ContextWindowDetails } from "./ComposerModelBadge";
 import { badgeModelName } from "./ComposerModelBadge.logic";
 import { ModelEsque, getDisplayModelName, getTriggerDisplayModelName } from "./providerIconUtils";
 import {
@@ -35,7 +34,7 @@ import {
   shouldShowInstanceBadge,
   type ProviderInstanceEntry,
 } from "../../providerInstances";
-import { ComposerModelFanPopup, fanModelsFor } from "./ComposerModelFan";
+import { pickerModelsFor } from "./composerModelPicker";
 import { ComposerModelKnob } from "./ComposerModelKnob";
 import { ComposerModelPanelPopup } from "./ComposerModelPanel";
 import type { TraitsSelectionInput } from "./TraitsPicker";
@@ -45,15 +44,6 @@ import { shortcutLabelForCommand } from "../../keybindings";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-
-// ponytail: a localStorage switch while both designs are being tried; drop the loser.
-function composerPickerStyle(): "panel" | "dial" {
-  try {
-    return localStorage.getItem("raincode:model-picker") === "dial" ? "dial" : "panel";
-  } catch {
-    return "panel";
-  }
-}
 
 /** Holds the page still behind the open picker; its lifetime is the popup element's. */
 function lockBackgroundScroll(popup: HTMLElement | null) {
@@ -400,11 +390,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
               .join(", ")}
             size={size}
             data-chat-provider-model-picker="true"
-            data-panel-away={
-              showBadge && composerPickerStyle() === "panel" && (isMenuOpen || !panelSettled)
-                ? ""
-                : undefined
-            }
+            data-panel-away={showBadge && (isMenuOpen || !panelSettled) ? "" : undefined}
             data-composer-shortcut={props.triggerShortcuts}
             onClick={(event) => {
               if (!isMenuOpen || !docked) return;
@@ -445,7 +431,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
           >
             <ComposerModelKnob
               traits={props.badge.traits}
-              models={fanModelsFor({
+              models={pickerModelsFor({
                 entry: activeEntry,
                 options: props.modelOptionsByInstance.get(activeEntry.instanceId) ?? [],
                 activeInstanceId,
@@ -570,100 +556,52 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         )}
       </PopoverTrigger>
       {showBadge && props.badge ? (
-        composerPickerStyle() === "panel" ? (
-          <ComposerModelPanelPopup
-            popupRef={popupRef}
-            triggerRef={triggerRef}
-            footer={props.permissions}
-            layerProps={props.isComposerOwned ? composerFloatingLayerProps : {}}
-            providers={props.instanceEntries.filter(
-              (entry) =>
-                isProviderInstancePickerVisible(entry) &&
-                (props.lockedProvider === null ||
-                  (entry.driverKind === props.lockedProvider &&
-                    (!props.lockedContinuationGroupKey ||
-                      entry.continuationGroupKey === props.lockedContinuationGroupKey))),
-            )}
-            modelsFor={(entry) =>
-              fanModelsFor({
-                entry,
-                options: props.modelOptionsByInstance.get(entry.instanceId) ?? [],
-                activeInstanceId,
-                activeModel: selectedModel?.slug ?? props.model,
-                hiddenSlug:
-                  entry.driverKind === "antigravity" ? ANTIGRAVITY_DEFAULT_MODEL : undefined,
-                disabledReason: (model) =>
-                  props.disabled
-                    ? gt("Model picker is disabled")
-                    : (props.getModelDisabledReason?.(entry.instanceId, model) ?? null),
-              })
-            }
-            activeInstanceId={activeInstanceId}
-            activeModel={selectedModel?.slug ?? props.model}
-            onPick={(instanceId, model, close) => {
-              if (props.disabled) return;
-              props.onInstanceModelChange(instanceId, model);
-              if (close) setIsMenuOpen(false);
-            }}
-            onOpenProviderSetup={
-              props.onOpenProviderSetup
-                ? (instanceId) => {
-                    setIsMenuOpen(false);
-                    props.onOpenProviderSetup?.(instanceId);
-                  }
-                : undefined
-            }
-            contextWindow={props.badge.contextWindow}
-            contextWarningPercent={props.badge.contextWarningPercent}
-            traits={props.badge.traits}
-          />
-        ) : (
-          <ComposerModelFanPopup
-            triggerRef={triggerRef}
-            layerProps={props.isComposerOwned ? composerFloatingLayerProps : {}}
-            providers={props.instanceEntries.filter(
-              (entry) =>
-                isProviderInstancePickerVisible(entry) &&
-                (props.lockedProvider === null ||
-                  (entry.driverKind === props.lockedProvider &&
-                    (!props.lockedContinuationGroupKey ||
-                      entry.continuationGroupKey === props.lockedContinuationGroupKey))),
-            )}
-            modelsFor={(entry) =>
-              fanModelsFor({
-                entry,
-                options: props.modelOptionsByInstance.get(entry.instanceId) ?? [],
-                activeInstanceId,
-                activeModel: selectedModel?.slug ?? props.model,
-                hiddenSlug:
-                  entry.driverKind === "antigravity" ? ANTIGRAVITY_DEFAULT_MODEL : undefined,
-                disabledReason: (model) =>
-                  props.disabled
-                    ? gt("Model picker is disabled")
-                    : (props.getModelDisabledReason?.(entry.instanceId, model) ?? null),
-              })
-            }
-            activeInstanceId={activeInstanceId}
-            activeModel={selectedModel?.slug ?? props.model}
-            onPick={(instanceId, model, close) => {
-              if (props.disabled) return;
-              props.onInstanceModelChange(instanceId, model);
-              if (close) setIsMenuOpen(false);
-            }}
-            onOpenProviderSetup={
-              props.onOpenProviderSetup
-                ? (instanceId) => {
-                    setIsMenuOpen(false);
-                    props.onOpenProviderSetup?.(instanceId);
-                  }
-                : undefined
-            }
-            contextWindow={props.badge.contextWindow}
-            contextWarningPercent={props.badge.contextWarningPercent}
-            traits={props.badge.traits}
-            lockScroll={lockBackgroundScroll}
-          />
-        )
+        <ComposerModelPanelPopup
+          popupRef={popupRef}
+          triggerRef={triggerRef}
+          footer={props.permissions}
+          layerProps={props.isComposerOwned ? composerFloatingLayerProps : {}}
+          providers={props.instanceEntries.filter(
+            (entry) =>
+              isProviderInstancePickerVisible(entry) &&
+              (props.lockedProvider === null ||
+                (entry.driverKind === props.lockedProvider &&
+                  (!props.lockedContinuationGroupKey ||
+                    entry.continuationGroupKey === props.lockedContinuationGroupKey))),
+          )}
+          modelsFor={(entry) =>
+            pickerModelsFor({
+              entry,
+              options: props.modelOptionsByInstance.get(entry.instanceId) ?? [],
+              activeInstanceId,
+              activeModel: selectedModel?.slug ?? props.model,
+              hiddenSlug:
+                entry.driverKind === "antigravity" ? ANTIGRAVITY_DEFAULT_MODEL : undefined,
+              disabledReason: (model) =>
+                props.disabled
+                  ? gt("Model picker is disabled")
+                  : (props.getModelDisabledReason?.(entry.instanceId, model) ?? null),
+            })
+          }
+          activeInstanceId={activeInstanceId}
+          activeModel={selectedModel?.slug ?? props.model}
+          onPick={(instanceId, model, close) => {
+            if (props.disabled) return;
+            props.onInstanceModelChange(instanceId, model);
+            if (close) setIsMenuOpen(false);
+          }}
+          onOpenProviderSetup={
+            props.onOpenProviderSetup
+              ? (instanceId) => {
+                  setIsMenuOpen(false);
+                  props.onOpenProviderSetup?.(instanceId);
+                }
+              : undefined
+          }
+          contextWindow={props.badge.contextWindow}
+          contextWarningPercent={props.badge.contextWarningPercent}
+          traits={props.badge.traits}
+        />
       ) : (
         <PopoverPopup
           {...(props.isComposerOwned ? composerFloatingLayerProps : {})}

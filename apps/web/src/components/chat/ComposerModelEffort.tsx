@@ -4,8 +4,6 @@ import {
   isReasoningControl,
   selectableProviderOptionChoices,
 } from "@t3tools/client-runtime/model-traits";
-import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import { ContextWindowRow } from "./ThreadDetailsUsage";
 import type { ProviderOptionDescriptor, RuntimeMode } from "@t3tools/contracts";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { getProviderOptionCurrentLabel } from "@t3tools/shared/model";
@@ -744,15 +742,9 @@ export function ComposerPickerFooter(props: {
   runtimeMode: RuntimeMode;
   runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   onRuntimeModeChange: (mode: RuntimeMode) => void;
-  contextWindow?: ContextWindowSnapshot | null;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2">
-      {props.contextWindow ? (
-        <div className="-ml-2.5 min-w-40 flex-1">
-          <ContextWindowRow usage={props.contextWindow} />
-        </div>
-      ) : null}
       {props.traits ? <SpeedControl traits={props.traits} /> : null}
       {props.traits ? <UltracodeControl traits={props.traits} /> : null}
       <PermissionsMenu

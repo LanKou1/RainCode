@@ -15,7 +15,7 @@ import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/contex
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { contextHeat } from "./ComposerModelBadge.logic";
 
-import { type FanModel, useFanControls } from "./ComposerModelFan";
+import { type PickerModel, usePickerControls } from "./composerModelPicker";
 import { knobDetentAngles, nearestDetent } from "./ComposerModelKnob.logic";
 import type { TraitsSelectionInput } from "./TraitsPicker";
 
@@ -56,7 +56,7 @@ interface KnobEffort {
 interface KnobProps {
   traits: TraitsSelectionInput | null;
   /** The current provider's models, in picker order. */
-  models: ReadonlyArray<FanModel>;
+  models: ReadonlyArray<PickerModel>;
   activeModel: string;
   providerName: string;
   /** The provider's logo, for the knob's face. */
@@ -86,7 +86,7 @@ export function ComposerModelKnob(props: KnobProps) {
 }
 
 function KnobWithEffort(props: KnobProps & { traits: TraitsSelectionInput }) {
-  const controls = useFanControls(props.traits);
+  const controls = usePickerControls(props.traits);
   const effort = controls?.effort;
   return <Knob {...props} effort={effort ? { ...effort, change: controls.changeEffort } : null} />;
 }
@@ -455,7 +455,7 @@ function KnobScreen(props: {
   aim: Aim;
   flips: number;
   effort: KnobEffort | null;
-  models: ReadonlyArray<FanModel>;
+  models: ReadonlyArray<PickerModel>;
   providerName: string;
   labels: { speed: string; cost: string; effort: string; model: string };
 }) {
