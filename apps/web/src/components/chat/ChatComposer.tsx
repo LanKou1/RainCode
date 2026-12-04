@@ -152,6 +152,7 @@ import { useDictationShortcut } from "../../speech/useDictationShortcut";
 import { useDictationSubmissionShortcut } from "../../speech/useDictationSubmissionShortcut";
 import { useEnvironmentSpeechInput } from "../../speech/useEnvironmentSpeechInput";
 import { ComposerSpeechButton, ComposerSpeechRecordingPill } from "./ComposerSpeechButton";
+import { ComposerVoiceGlow } from "./ComposerVoiceGlow";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
 import { shortcutLabelForCommand, type ShortcutMatchContext } from "../../keybindings";
 import {
@@ -3766,8 +3767,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           data-inline-resting-controls="true"
           className={composerProviderState.composerFrameClassName}
         >
-          <div
+          <ComposerVoiceGlow
             ref={composerSurfaceRef}
+            dictating={speechInput.state.phase !== "idle" && speechInput.state.phase !== "error"}
+            level={speechInput.level}
+            theme={resolvedTheme}
             data-chat-composer-surface="true"
             data-chat-composer-mobile-collapsed={isComposerCollapsedMobile ? "true" : "false"}
             className={cn(
@@ -4219,7 +4223,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 </div>
               </div>
             ) : null}
-          </div>
+          </ComposerVoiceGlow>
         </ComposerSurface.Main>
       </div>
     </form>
