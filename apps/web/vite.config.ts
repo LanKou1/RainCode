@@ -232,14 +232,24 @@ function chunkCycleGuardPlugin(): Plugin {
 
 // Bundled dev never evicts emitted files from memory (vitejs/vite#23781), so hashed names keep
 // a copy of every changed chunk from every rebuild. Fixed names overwrite the previous copy.
+// Fixed names also need revalidation: without it Safari keeps an old shared chunk and a newly
+// fetched lazy chunk fails with "Importing binding name ... is not found" on every reload.
 function bundledDevStableNamesPlugin(): Plugin {
   return {
     name: "t3code:bundled-dev-stable-names",
     apply: "serve",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.startsWith("/assets/")) res.setHeader("Cache-Control", "no-cache");
+        next();
+      });
+    },
+    // `dev/` moved these off URLs that browsers cached before the no-cache header existed.
     outputOptions: (options) => ({
       ...options,
-      chunkFileNames: "assets/[name].js",
-      assetFileNames: "assets/[name][extname]",
+      entryFileNames: "assets/dev/[name].js",
+      chunkFileNames: "assets/dev/[name].js",
+      assetFileNames: "assets/dev/[name][extname]",
     }),
   };
 }
