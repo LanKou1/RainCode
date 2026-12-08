@@ -872,6 +872,86 @@
       "name": "iobuffer",
       "license": "MIT",
       "sourceUrl": "https://github.com/image-js/iobuffer"
+    },
+    {
+      "name": "react-native-skia-android",
+      "version": "154.0.0",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/wcandillon/react-native-skia-binaries",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": [
+            "Copyright 2026-present, William Candillon",
+            "Copyright 2021-2026, Shopify Inc."
+          ]
+        },
+        {
+          "licenseId": "BSD-3-Clause",
+          "preamble": ["These are prebuilt binaries of Skia: https://skia.org"],
+          "copyrights": ["Copyright (c) 2011 Google Inc. All rights reserved."]
+        }
+      ]
+    },
+    {
+      "name": "react-native-skia-apple-ios",
+      "version": "154.0.0",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/wcandillon/react-native-skia-binaries",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": [
+            "Copyright 2026-present, William Candillon",
+            "Copyright 2021-2026, Shopify Inc."
+          ]
+        },
+        {
+          "licenseId": "BSD-3-Clause",
+          "preamble": ["These are prebuilt binaries of Skia: https://skia.org"],
+          "copyrights": ["Copyright (c) 2011 Google Inc. All rights reserved."]
+        }
+      ]
+    },
+    {
+      "name": "react-native-skia-apple-macos",
+      "version": "154.0.0",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/wcandillon/react-native-skia-binaries",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": [
+            "Copyright 2026-present, William Candillon",
+            "Copyright 2021-2026, Shopify Inc."
+          ]
+        },
+        {
+          "licenseId": "BSD-3-Clause",
+          "preamble": ["These are prebuilt binaries of Skia: https://skia.org"],
+          "copyrights": ["Copyright (c) 2011 Google Inc. All rights reserved."]
+        }
+      ]
+    },
+    {
+      "name": "react-native-skia-apple-tvos",
+      "version": "154.0.0",
+      "license": "MIT",
+      "sourceUrl": "https://github.com/wcandillon/react-native-skia-binaries",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": [
+            "Copyright 2026-present, William Candillon",
+            "Copyright 2021-2026, Shopify Inc."
+          ]
+        },
+        {
+          "licenseId": "BSD-3-Clause",
+          "preamble": ["These are prebuilt binaries of Skia: https://skia.org"],
+          "copyrights": ["Copyright (c) 2011 Google Inc. All rights reserved."]
+        }
+      ]
     }
   ]
 }

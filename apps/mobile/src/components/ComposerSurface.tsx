@@ -173,8 +173,17 @@ export function ComposerSurface(props: {
   readonly children: ReactNode;
   readonly style: ViewStyle;
   readonly animateLayout?: boolean;
+  /** Fades the box away and leaves only its contents, for dictation's full-width glow. */
+  readonly bare?: boolean;
 }) {
   const colors = useUniwindTheme();
+  const bare = props.bare === true;
+  const glassStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(bare ? 0 : 1, {
+      duration: COMPOSER_TRANSITION_DURATION_MS,
+      reduceMotion: ReduceMotion.System,
+    }),
+  }));
   const targetBorderRadius =
     typeof props.style.borderRadius === "number" ? props.style.borderRadius : 0;
   const shouldAnimate = props.animateLayout !== false && Platform.OS !== "android";
@@ -197,7 +206,9 @@ export function ComposerSurface(props: {
   return (
     <Animated.View
       className={
-        Platform.OS === "android" ? undefined : "shadow-[0_6px_28px] shadow-adaptive-black-a15-a35"
+        Platform.OS === "android" || bare
+          ? undefined
+          : "shadow-[0_6px_28px] shadow-adaptive-black-a15-a35"
       }
       layout={layoutTransition}
       style={[
@@ -215,7 +226,7 @@ export function ComposerSurface(props: {
         pointerEvents="none"
         tintColor="transparent"
         layout={layoutTransition}
-        style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
+        style={[{ position: "absolute", inset: 0 }, animatedShapeStyle, glassStyle]}
       >
         {null}
       </AnimatedGlassSurface>

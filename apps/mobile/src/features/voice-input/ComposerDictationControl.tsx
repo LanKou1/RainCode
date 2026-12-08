@@ -354,6 +354,8 @@ export function ComposerDictationStatus(props: {
   readonly elapsedSeconds: number;
   readonly phase: VoiceInputPhase;
   readonly presentation: VoiceComposerPresentation;
+  /** Off where a full-width glow already shows the voice; the timer sits alone, centred. */
+  readonly waveform?: boolean;
 }) {
   const recording = props.phase === "recording";
   const waveformStyle = useAnimatedStyle(() => ({
@@ -373,11 +375,19 @@ export function ComposerDictationStatus(props: {
         className="h-11"
       >
         <Animated.View
-          className="absolute inset-0 min-w-0 flex-row items-center gap-2 px-1"
+          className={cn(
+            "absolute inset-0 min-w-0 flex-row items-center gap-2 px-1",
+            props.waveform === false && "justify-center",
+          )}
           style={waveformStyle}
         >
-          <VoiceWaveform audioLevels={props.audioLevels} />
-          <DictationElapsedTime className="text-foreground-muted" seconds={props.elapsedSeconds} />
+          {props.waveform === false ? null : <VoiceWaveform audioLevels={props.audioLevels} />}
+          <DictationElapsedTime
+            className={
+              props.waveform === false ? "text-sm text-foreground" : "text-foreground-muted"
+            }
+            seconds={props.elapsedSeconds}
+          />
         </Animated.View>
         <Animated.View className="absolute inset-0 justify-center px-2" style={labelStyle}>
           <Text className="text-center text-sm text-foreground-muted" numberOfLines={1}>
