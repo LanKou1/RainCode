@@ -19,7 +19,7 @@ import { RainWordmark } from "../raincode/RainWordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
-  SidebarStageBackdrop,
+  type SidebarStageBackdropVariant,
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { Badge } from "../ui/badge";
@@ -67,21 +67,20 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         isElectron && "drag-region",
       )}
     >
-      {backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
       <div className="relative top-[calc(var(--workspace-controls-top)-env(safe-area-inset-top))] z-10 ml-[calc(var(--workspace-controls-left)+1px-env(safe-area-inset-left))] flex shrink-0 items-center md:hidden">
         <SidebarTrigger
-          variant={backdropVariant ? "media-navigation" : "ghost"}
+          variant="ghost"
           className="relative top-auto translate-y-0"
           aria-label={gt("Toggle main sidebar")}
         />
       </div>
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
         <div className="flex shrink-0 items-center gap-1">
-          <SidebarBrand onBackdrop={backdropVariant !== null} />
+          <SidebarBrand stage={backdropVariant} />
           {isElectron ? (
             <div className="hidden items-center md:flex">
-              <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
-              <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
+              <HistoryNavigationButton direction="back" onBackdrop={false} />
+              <HistoryNavigationButton direction="forward" onBackdrop={false} />
             </div>
           ) : null}
         </div>
@@ -168,25 +167,32 @@ function HistoryNavigationButton({
   );
 }
 
-function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
+function SidebarBrand({ stage }: { stage: SidebarStageBackdropVariant | null }) {
   const gt = useGT();
   return (
     <Link
       aria-label={gt("T3 Code home")}
-      className={cn(
-        "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
-        onBackdrop ? "text-white" : "text-foreground",
-      )}
+      className="relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex"
       to="/"
     >
-      <SidebarBrandMark />
+      <SidebarBrandMark stage={stage} />
     </Link>
   );
 }
 
-// RainCode: the "Rain." wordmark; the link around it sets the letter colour.
-function SidebarBrandMark() {
-  return <RainWordmark aria-label="RainCode" className="h-3.5 w-auto shrink-0" />;
+// RainCode: the "Rain." wordmark. A dev or nightly build names its channel beside it, where T3
+// painted the header instead.
+function SidebarBrandMark({ stage = null }: { stage?: SidebarStageBackdropVariant | null }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sidebar-foreground">
+      <RainWordmark aria-label="RainCode" role="img" className="h-3.5 w-auto shrink-0" />
+      {stage ? (
+        <span aria-hidden data-rc-stage>
+          {stage}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function SidebarUtilityItem({
