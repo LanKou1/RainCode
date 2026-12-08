@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { contextHeat } from "./ComposerModelBadge.logic";
 
@@ -369,10 +370,10 @@ function Knob(props: KnobProps & { effort: KnobEffort | null }) {
               models={models}
               providerName={props.providerName}
               labels={{
-                speed: gt("Speed"),
-                cost: gt("Cost"),
-                effort: gt("Effort"),
-                model: gt("Model"),
+                speed: gt`Speed`,
+                cost: gt`Cost`,
+                effort: gt`Effort`,
+                model: gt`Model`,
               }}
             />,
             document.body,
@@ -601,9 +602,10 @@ function KnobContextLabel(props: {
   top: number;
   rollBack: boolean;
 }) {
+  const locale = useFormattingLocale();
   const used = props.usage.usedPercentage;
   const max = props.usage.maxTokens;
-  const label = `${used === null ? "" : `${Math.round(Math.min(100, used))}% · `}${formatContextWindowTokens(props.usage.usedTokens)}${max ? ` / ${formatContextWindowTokens(max)}` : ""}`;
+  const label = `${used === null ? "" : `${Math.round(Math.min(100, used))}% · `}${formatContextWindowTokens(props.usage.usedTokens, locale)}${max ? ` / ${formatContextWindowTokens(max, locale)}` : ""}`;
   return (
     <span
       className="absolute"

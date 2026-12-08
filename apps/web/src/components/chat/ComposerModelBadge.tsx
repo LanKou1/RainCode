@@ -262,17 +262,12 @@ export function ContextWindowDetails({ usage }: { readonly usage: ContextWindowS
     <>
       <span className="text-foreground">
         {used !== null
-          ? gt("Context: {used}% used", { used })
-          : gt("Context: {usedTokens} tokens used", {
-              usedTokens: formatContextWindowTokens(usage.usedTokens),
-            })}
+          ? gt`Context: ${{ used }}% used`
+          : gt`Context: ${{ usedTokens: formatContextWindowTokens(usage.usedTokens, locale) }} tokens used`}
       </span>
       {maxTokens !== null ? (
         <span className="text-muted-foreground">
-          {gt("{used} of {max} tokens", {
-            used: usage.usedTokens.toLocaleString(locale),
-            max: maxTokens.toLocaleString(locale),
-          })}
+          {gt`${{ used: usage.usedTokens.toLocaleString(locale) }} of ${{ max: maxTokens.toLocaleString(locale) }} tokens`}
         </span>
       ) : null}
       {threshold !== null && threshold > 0 ? (

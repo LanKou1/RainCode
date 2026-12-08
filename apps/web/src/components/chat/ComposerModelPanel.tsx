@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { registerModelPickerContent } from "../../modelPickerVisibility";
 import { isProviderInstancePickerReady, type ProviderInstanceEntry } from "../../providerInstances";
@@ -92,6 +93,7 @@ export function ComposerModelPanelPopup(props: {
 
 function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
   const gt = useGT();
+  const locale = useFormattingLocale();
   const { providers } = props;
   const count = providers.length;
   const activeIndex = Math.max(
@@ -209,7 +211,7 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
       >
         <div
           role="tablist"
-          aria-label={gt("Providers")}
+          aria-label={gt`Providers`}
           className="flex min-w-0 items-center gap-1 overflow-x-auto"
         >
           {count < 2
@@ -219,7 +221,7 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
                   key={entry.instanceId}
                   label={
                     entry.instanceId === props.activeInstanceId
-                      ? `${entry.displayName} · ${gt("In use")}`
+                      ? `${entry.displayName} · ${gt`In use`}`
                       : entry.displayName
                   }
                   render={
@@ -269,8 +271,8 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
             setQuery(event.target.value);
             setHighlight(0);
           }}
-          placeholder={gt("Search models")}
-          aria-label={gt("Search models")}
+          placeholder={gt`Search models`}
+          aria-label={gt`Search models`}
           autoComplete="off"
           spellCheck={false}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none"
@@ -286,14 +288,14 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
       <div
         ref={listRef}
         role="listbox"
-        aria-label={gt("Models")}
+        aria-label={gt`Models`}
         className="shrink-0 overflow-y-auto overscroll-contain px-2.5"
         style={{ height: listH }}
         data-panel-rise=""
       >
         {!searching && frontEntry && !ready ? (
           <div className="flex h-full flex-col items-center justify-center gap-2">
-            <span data-fan-caps="">{gt("Not set up yet")}</span>
+            <span data-fan-caps="">{gt`Not set up yet`}</span>
             {props.onOpenProviderSetup ? (
               <button
                 type="button"
@@ -301,13 +303,13 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
                 data-fan-key=""
                 onClick={() => props.onOpenProviderSetup?.(frontEntry.instanceId)}
               >
-                {gt("Set up {provider}", { provider: frontEntry.displayName })}
+                {gt`Set up ${{ provider: frontEntry.displayName }}`}
               </button>
             ) : null}
           </div>
         ) : rows.length === 0 ? (
           <div className="flex h-full items-center justify-center" data-fan-caps="">
-            {searching ? gt("No models found") : gt("No models")}
+            {searching ? gt`No models found` : gt`No models`}
           </div>
         ) : (
           <div
@@ -360,8 +362,8 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
                     {row.entry.displayName}
                   </span>
                 ) : null}
-                {row.model.isNew ? <span data-fan-caps="signal">{gt("New")}</span> : null}
-                {row.model.isUnavailable ? <span data-fan-caps="">{gt("Unavailable")}</span> : null}
+                {row.model.isNew ? <span data-fan-caps="signal">{gt`New`}</span> : null}
+                {row.model.isUnavailable ? <span data-fan-caps="">{gt`Unavailable`}</span> : null}
               </SharedTooltipTrigger>
             ))}
           </div>
@@ -380,7 +382,7 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
         {usage ? (
           <div className="ms-auto flex min-w-0 items-center gap-2 pe-1.5">
             <span className="truncate" data-fan-caps="">
-              {`${used === null ? "" : `${Math.round(Math.min(100, used))}% · `}${formatContextWindowTokens(usage.usedTokens)}${usage.maxTokens ? ` / ${formatContextWindowTokens(usage.maxTokens)}` : ""}`}
+              {`${used === null ? "" : `${Math.round(Math.min(100, used))}% · `}${formatContextWindowTokens(usage.usedTokens, locale)}${usage.maxTokens ? ` / ${formatContextWindowTokens(usage.maxTokens, locale)}` : ""}`}
             </span>
             {/* Context, as a short bar that fills left to right. */}
             <span aria-hidden className="w-11 shrink-0" data-panel-context-track="">
@@ -425,7 +427,7 @@ function PanelEffort(props: { traits: TraitsSelectionInput }) {
       data-panel-rise=""
     >
       <div className="flex items-baseline justify-between px-0.5">
-        <span data-fan-caps="">{gt("Effort")}</span>
+        <span data-fan-caps="">{gt`Effort`}</span>
         <span key={at} className="inline-block" data-panel-effort-now="">
           {levels[at]?.label}
         </span>

@@ -21,16 +21,16 @@ export function AppIconAppearanceSection() {
     native.set(name).catch(() => native.get().then(setIcon));
   };
   return (
-    <SettingsSection title={gt("App icon")}>
+    <SettingsSection title={gt`App icon`}>
       <View accessibilityRole="radiogroup">
         <SettingsChoiceRow
-          label={gt("Light", { $context: "app icon on a white background" })}
+          label={gt({ context: "app icon on a white background" })`Light`}
           disabled={icon === undefined}
           selected={icon === null}
           onPress={() => choose(null)}
         />
         <SettingsChoiceRow
-          label={gt("Dark", { $context: "app icon on a black background" })}
+          label={gt({ context: "app icon on a black background" })`Dark`}
           disabled={icon === undefined}
           selected={icon === DARK_APP_ICON}
           onPress={() => choose(DARK_APP_ICON)}

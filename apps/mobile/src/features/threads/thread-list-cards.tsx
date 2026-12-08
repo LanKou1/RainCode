@@ -1,11 +1,11 @@
-import { useGT } from "gt-react-native";
+import { part, plural, useGT } from "gt-react-native";
 import type { ReactNode } from "react";
 import { Platform, Pressable, View } from "react-native";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { FONT_FAMILIES } from "../../lib/fontFamilies";
+import { DOT_FONT_FAMILY } from "../../lib/fontFamilies";
 
 // RainCode: the thread list's project cards, in the monsoon TE-lite look.
 
@@ -47,9 +47,10 @@ export function ThreadCardHeader(props: { readonly title: string; readonly threa
           {props.title}
         </Text>
         <Text className="text-2xs text-foreground-muted">
-          {gt("{count, plural, one {{count} thread} other {{count} threads}}", {
-            count: props.threadCount,
-          })}
+          {gt`${plural(
+            { count: props.threadCount },
+            { one: part`${{ count: props.threadCount }} thread`, other: part`${{ count: props.threadCount }} threads` },
+          )}`}
         </Text>
       </View>
     </ThreadCardChrome>
@@ -74,10 +75,11 @@ export function ThreadCardQuietToggle(props: {
       >
         <Text className="text-xs text-foreground-muted">
           {props.expanded
-            ? gt("Hide quiet threads")
-            : gt("{count, plural, one {+{count} quiet} other {+{count} quiet}}", {
-                count: props.count,
-              })}
+            ? gt`Hide quiet threads`
+            : gt`${plural(
+                { count: props.count },
+                { one: part`+${{ count: props.count }} quiet`, other: part`+${{ count: props.count }} quiet` },
+              )}`}
         </Text>
         <SymbolView
           name={props.expanded ? "chevron.up" : "chevron.right"}
@@ -100,7 +102,7 @@ function LcdReadout(props: {
     <View className="flex-1">
       <Text
         style={{
-          fontFamily: FONT_FAMILIES.dot,
+          fontFamily: DOT_FONT_FAMILY,
           fontSize: 26,
           lineHeight: 30,
           color: props.lit ? "#6f98ff" : "#e5e5e5",
@@ -130,9 +132,9 @@ export function ThreadCardSummaryDisplay(props: {
   readonly doneToday: number;
 }) {
   const gt = useGT();
-  const needYouLabel = gt("Need you", { $context: "count of threads waiting on the user" });
-  const workingLabel = gt("Working", { $context: "count of threads an agent is working on" });
-  const doneLabel = gt("Done today", { $context: "count of threads finished today" });
+  const needYouLabel = gt({ context: "count of threads waiting on the user" })`Need you`;
+  const workingLabel = gt({ context: "count of threads an agent is working on" })`Working`;
+  const doneLabel = gt({ context: "count of threads finished today" })`Done today`;
   return (
     <View
       accessible
