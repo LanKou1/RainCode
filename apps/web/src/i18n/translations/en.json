@@ -14082,6 +14082,12 @@
     ],
     " yet"
   ],
+  "df3a26cd9e92819a": [
+    "Waiting on you · ",
+    [
+      "count"
+    ]
+  ],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -16871,13 +16877,7 @@
       }
     ]
   ],
-  "a13e3bbafd7c8946": "Attach files",
-  "0ebf9046d78c81e0": "Attach files or a folder",
   "3e04fb123bbf31b4": "Draft attachment could not be saved locally and may be lost on navigation.",
-  "81709882b9996586": "Attach files",
-  "4b560e8031503fc3": "Attach files or a folder",
-  "5f1018e6ac1d0b37": "Files…",
-  "5170ee5a3814cc69": "Folder…",
   "7f8baa751c911108": "Notice details",
   "40a8b4e2270637a2": [
     "Show full title: ",
@@ -22297,6 +22297,7 @@
   "d850daf1b6b2ef12": "Attached files",
   "ef4769c41092fcfd": "Message",
   "9d6809340878123a": "Files to attach",
+  "a13e3bbafd7c8946": "Attach files",
   "da213f610a6cea88": "Send",
   "cca4308fd3271348": "Join a shared thread",
   "5ff008032f77bf33": "Join",
@@ -35754,6 +35755,9 @@
   ],
   "4eee0e126aaba815": "Dismiss Woke notification",
   "2e39e8c8279662d7": "Wake thread now",
+  "e5c9f2eb2b64f93b": "wants approval",
+  "96a98edafb6adb0d": "asked you something",
+  "64169203ba27d996": "guest request",
   "a8f30f631e2b010e": "Waiting to sync with its environment",
   "374dac09151d4578": "Pending",
   "aca5896600bf173e": "You're currently checked out on another branch.",
@@ -35947,6 +35951,26 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "2206d04bdce3704d": "Clear",
+  "245d131dbb0ca8de": "Drizzle",
+  "8d097e6b40d94493": "Light rain",
+  "71e3cb73fb3b68d3": "Storm",
+  "46e0609e3e8951f2": [
+    [
+      "working"
+    ],
+    " working · ",
+    [
+      "settled"
+    ],
+    " settled"
+  ],
+  "6e273cbecdaed47a": [
+    [
+      "count"
+    ],
+    " waiting on you"
   ],
   "bd552766bcbbe3b3": "Desktop app",
   "d34613bf880c6c24": "Nothing to update",
@@ -37297,12 +37321,6 @@
         ]
       }
     ]
-  ],
-  "6e273cbecdaed47a": [
-    [
-      "count"
-    ],
-    " waiting on you"
   ],
   "eea200a1bede92b3": [
     [

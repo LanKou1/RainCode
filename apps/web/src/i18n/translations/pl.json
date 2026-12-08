@@ -18262,6 +18262,12 @@
       "project"
     ]
   ],
+  "df3a26cd9e92819a": [
+    "Waiting on you · ",
+    [
+      "count"
+    ]
+  ],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -21493,13 +21499,7 @@
       }
     ]
   ],
-  "a13e3bbafd7c8946": "Załącz pliki",
-  "0ebf9046d78c81e0": "Załącz pliki lub folder",
   "3e04fb123bbf31b4": "Nie udało się zapisać załącznika szkicu lokalnie; może zostać utracony przy nawigacji.",
-  "81709882b9996586": "Załącz pliki",
-  "4b560e8031503fc3": "Załącz pliki lub folder",
-  "5f1018e6ac1d0b37": "Pliki…",
-  "5170ee5a3814cc69": "Folder…",
   "7f8baa751c911108": "Szczegóły informacji",
   "40a8b4e2270637a2": [
     "Pokaż pełny tytuł: ",
@@ -27468,6 +27468,7 @@
   "d850daf1b6b2ef12": "Załączone pliki",
   "ef4769c41092fcfd": "Wiadomość",
   "9d6809340878123a": "Pliki do załączenia",
+  "a13e3bbafd7c8946": "Załącz pliki",
   "da213f610a6cea88": "Wyślij",
   "cca4308fd3271348": "Dołącz do udostępnionego wątku",
   "5ff008032f77bf33": "Dołącz",
@@ -42502,6 +42503,9 @@
   ],
   "4eee0e126aaba815": "Ukryj powiadomienie o obudzeniu",
   "2e39e8c8279662d7": "Obudź wątek teraz",
+  "e5c9f2eb2b64f93b": "wants approval",
+  "96a98edafb6adb0d": "asked you something",
+  "64169203ba27d996": "guest request",
   "a8f30f631e2b010e": "Oczekiwanie na synchronizację ze swoim środowiskiem",
   "374dac09151d4578": "Oczekujące",
   "aca5896600bf173e": "Obecnie znajdujesz się na innej gałęzi.",
@@ -42789,6 +42793,26 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "2206d04bdce3704d": "Clear",
+  "245d131dbb0ca8de": "Drizzle",
+  "8d097e6b40d94493": "Light rain",
+  "71e3cb73fb3b68d3": "Storm",
+  "46e0609e3e8951f2": [
+    [
+      "working"
+    ],
+    " working · ",
+    [
+      "settled"
+    ],
+    " settled"
+  ],
+  "6e273cbecdaed47a": [
+    [
+      "count"
+    ],
+    " czeka na ciebie"
   ],
   "bd552766bcbbe3b3": "Aplikacja desktopowa",
   "d34613bf880c6c24": "Nic do zaktualizowania",
@@ -44455,12 +44479,6 @@
         ]
       }
     ]
-  ],
-  "6e273cbecdaed47a": [
-    [
-      "count"
-    ],
-    " czeka na ciebie"
   ],
   "eea200a1bede92b3": [
     [

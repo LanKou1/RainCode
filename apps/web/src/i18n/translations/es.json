@@ -14096,6 +14096,12 @@
       "project"
     ]
   ],
+  "df3a26cd9e92819a": [
+    "Waiting on you · ",
+    [
+      "count"
+    ]
+  ],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -16894,13 +16900,7 @@
       }
     ]
   ],
-  "a13e3bbafd7c8946": "Adjuntar archivos",
-  "0ebf9046d78c81e0": "Adjuntar archivos o una carpeta",
   "3e04fb123bbf31b4": "No se pudo guardar localmente el adjunto del borrador y puede perderse al navegar.",
-  "81709882b9996586": "Adjuntar archivos",
-  "4b560e8031503fc3": "Adjuntar archivos o una carpeta",
-  "5f1018e6ac1d0b37": "Archivos…",
-  "5170ee5a3814cc69": "Carpeta…",
   "7f8baa751c911108": "Detalles del aviso",
   "40a8b4e2270637a2": [
     "Mostrar el título completo: ",
@@ -22315,6 +22315,7 @@
   "d850daf1b6b2ef12": "Archivos adjuntos",
   "ef4769c41092fcfd": "Mensaje",
   "9d6809340878123a": "Archivos que adjuntar",
+  "a13e3bbafd7c8946": "Adjuntar archivos",
   "da213f610a6cea88": "Enviar",
   "cca4308fd3271348": "Unirse a un hilo compartido",
   "5ff008032f77bf33": "Unirse",
@@ -35754,6 +35755,9 @@
   ],
   "4eee0e126aaba815": "Descartar notificación de reactivación",
   "2e39e8c8279662d7": "Reactivar hilo ahora",
+  "e5c9f2eb2b64f93b": "wants approval",
+  "96a98edafb6adb0d": "asked you something",
+  "64169203ba27d996": "guest request",
   "a8f30f631e2b010e": "Esperando para sincronizar con su entorno",
   "374dac09151d4578": "Pendiente",
   "aca5896600bf173e": "Ahora mismo tienes otra rama en el checkout.",
@@ -35948,6 +35952,26 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "2206d04bdce3704d": "Clear",
+  "245d131dbb0ca8de": "Drizzle",
+  "8d097e6b40d94493": "Light rain",
+  "71e3cb73fb3b68d3": "Storm",
+  "46e0609e3e8951f2": [
+    [
+      "working"
+    ],
+    " working · ",
+    [
+      "settled"
+    ],
+    " settled"
+  ],
+  "6e273cbecdaed47a": [
+    [
+      "count"
+    ],
+    " esperan tu respuesta"
   ],
   "bd552766bcbbe3b3": "App de escritorio",
   "d34613bf880c6c24": "Nada que actualizar",
@@ -37307,12 +37331,6 @@
         ]
       }
     ]
-  ],
-  "6e273cbecdaed47a": [
-    [
-      "count"
-    ],
-    " esperan tu respuesta"
   ],
   "eea200a1bede92b3": [
     [

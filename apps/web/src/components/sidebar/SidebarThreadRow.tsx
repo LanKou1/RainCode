@@ -664,8 +664,9 @@ function TopStatusIcon(props: { icon: keyof typeof TOP_STATUS_ICONS; className: 
 type SidebarThreadRowProps = {
   thread: SidebarThreadSummary;
   // "folder" is a one-line row inside a boring sidebar project folder;
-  // "folder-multiline" adds the card's top and bottom line items under it.
-  variant: "card" | "slim" | "folder" | "folder-multiline";
+  // "folder-multiline" adds the card's top and bottom line items under it;
+  // "shelf" is a folder row on the Waiting on you shelf, with its project and what it wants under it.
+  variant: "card" | "slim" | "folder" | "folder-multiline" | "shelf";
   layout: SidebarRowLayout;
   navigationParent?: string | undefined;
   variantAction: SidebarSweepAction;
@@ -984,6 +985,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         }
       : runStatus;
   const isWokeStatus = topStatus?.icon === "woke";
+  const mark = resolveThreadMark(status, isUnread);
 
   const branchMismatch = resolveLocalCheckoutBranchMismatch({
     effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
@@ -1238,6 +1240,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   ) : (
     <span
       ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
+      data-rc-title={variant !== "card" && variant !== "slim" ? true : undefined}
       className={cn(
         "min-w-0 text-start text-sm transition-opacity motion-reduce:transition-none",
         sidebarRowItemFlexClassName({ id: "title", form: null, key: "title" }, titleStretches),
@@ -1740,11 +1743,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const shows = (id: SidebarRowItemId) => !props.layout.hidden.some((token) => token.id === id);
 
   if (variant !== "card") {
-    const multiline = variant === "folder-multiline";
+    const onShelf = variant === "shelf";
+    const multiline = variant === "folder-multiline" || onShelf;
     const inFolder = variant === "folder" || multiline;
     return (
       <li
         data-thread-item={threadKey}
+        data-mark={inFolder ? mark : undefined}
+        data-rc-folder-row={inFolder || undefined}
         {...sortableRootProps}
         {...(fileDropHandlers ?? {})}
         className={cn(
@@ -1772,8 +1778,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 multiline
                   ? "flex flex-col justify-center px-2.5 py-1.5"
                   : "flex h-9 items-center gap-2.5 px-2.5",
-                // Lines titles up with the folder name, past its chevron and icon.
-                inFolder && "ps-9",
               )}
               onClick={handleClick}
               onPointerEnter={intentPrefetch.onPointerEnter}
@@ -1787,7 +1791,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         >
           {/* `contents` keeps one-line rows a single flex row. */}
           <div className={multiline ? "flex h-6 min-w-0 items-center gap-2.5" : "contents"}>
-            {inFolder ? null : (
+            {inFolder ? (
+              <ThreadMark mark={mark} />
+            ) : (
               <span
                 className={cn(
                   "flex shrink-0 items-center transition-opacity",
@@ -1873,19 +1879,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         </>
                       }
                     />
-                  ) : inFolder && topStatus ? (
-                    // Folder rows have no status line, so the status takes the time slot.
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 text-xs font-medium",
-                        topStatus.className,
-                      )}
-                    >
-                      <TopStatusIcon icon={topStatus.icon} className="size-3" />
-                      {topStatus.label}
-                    </span>
                   ) : (
-                    <span className="text-xs">
+                    <span
+                      data-rc-time={inFolder || undefined}
+                      className={inFolder ? undefined : "text-xs"}
+                    >
                       <RelativeTimeLabel
                         timestamp={
                           variantAction === "unsettle"
@@ -1982,7 +1980,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             )}
             {props.sweepAction !== null ? dragDestination : null}
           </div>
-          {multiline ? metaLine : null}
+          {onShelf ? (
+            <span data-rc-why>
+              {props.projectDisplayName ? `${props.projectDisplayName} · ` : null}
+              {status === "approval"
+                ? gt({ context: "sidebar: what a waiting thread wants" })`wants approval`
+                : status === "input"
+                  ? gt({ context: "sidebar: what a waiting thread wants" })`asked you something`
+                  : gt({ context: "sidebar: what a waiting thread wants" })`guest request`}
+            </span>
+          ) : multiline ? (
+            metaLine
+          ) : null}
         </ThreadHoverCardTrigger>
       </li>
     );
@@ -2404,3 +2413,42 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
     </li>
   );
 });
+
+export type ThreadMarkKind = "needs-you" | "working" | "failed" | "done" | "quiet";
+
+// RainCode: one weather mark per row, as on the phone. The row's status stays in its accessible label.
+export function resolveThreadMark(status: string, isUnread: boolean): ThreadMarkKind {
+  if (status === "approval" || status === "input" || status === "request") return "needs-you";
+  if (status === "preparing" || status === "working" || status === "waiting") return "working";
+  if (status === "failed" || status === "limited") return "failed";
+  return isUnread ? "done" : "quiet";
+}
+
+// Quiet rows carry no mark, so the few that do stand out. Working rows drizzle; when the run ends
+// the rain stops and a dot lands in its place.
+function ThreadMark({ mark }: { mark: ThreadMarkKind }) {
+  const [previous, setPrevious] = useState(mark);
+  const [landing, setLanding] = useState(false);
+  if (previous !== mark) {
+    setPrevious(mark);
+    setLanding(previous === "working");
+  }
+  if (mark === "quiet") return null;
+  if (mark === "working") {
+    return (
+      <span aria-hidden data-rc-mark="working">
+        <i />
+        <i />
+        <i />
+      </span>
+    );
+  }
+  if (mark === "failed") {
+    return (
+      <svg aria-hidden viewBox="0 0 12 12" data-rc-mark="failed">
+        <path d="M3.5 3.5l5 5M8.5 3.5l-5 5" />
+      </svg>
+    );
+  }
+  return <span aria-hidden data-rc-mark={mark} data-rc-landing={landing || undefined} />;
+}

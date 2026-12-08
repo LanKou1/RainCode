@@ -14068,6 +14068,12 @@
     ],
     " än"
   ],
+  "df3a26cd9e92819a": [
+    "Waiting on you · ",
+    [
+      "count"
+    ]
+  ],
   "9d9449dceadb1b2c": [
     [
       "count",
@@ -16857,13 +16863,7 @@
       }
     ]
   ],
-  "a13e3bbafd7c8946": "Bifoga filer",
-  "0ebf9046d78c81e0": "Bifoga filer eller en mapp",
   "3e04fb123bbf31b4": "Utkastets bilaga kunde inte sparas lokalt och kan gå förlorad vid navigering.",
-  "81709882b9996586": "Bifoga filer",
-  "4b560e8031503fc3": "Bifoga filer eller en mapp",
-  "5f1018e6ac1d0b37": "Filer…",
-  "5170ee5a3814cc69": "Mapp…",
   "7f8baa751c911108": "Detaljer om meddelandet",
   "40a8b4e2270637a2": [
     "Visa hela titeln: ",
@@ -22272,6 +22272,7 @@
   "d850daf1b6b2ef12": "Bifogade filer",
   "ef4769c41092fcfd": "Meddelande",
   "9d6809340878123a": "Filer att bifoga",
+  "a13e3bbafd7c8946": "Bifoga filer",
   "da213f610a6cea88": "Skicka",
   "cca4308fd3271348": "Gå med i en delad tråd",
   "5ff008032f77bf33": "Gå med",
@@ -35695,6 +35696,9 @@
   ],
   "4eee0e126aaba815": "Stäng aviseringen Väckt",
   "2e39e8c8279662d7": "Väck tråden nu",
+  "e5c9f2eb2b64f93b": "wants approval",
+  "96a98edafb6adb0d": "asked you something",
+  "64169203ba27d996": "guest request",
   "a8f30f631e2b010e": "Väntar på synkronisering med sin miljö",
   "374dac09151d4578": "Väntar",
   "aca5896600bf173e": "Du har en annan gren utcheckad just nu.",
@@ -35889,6 +35893,26 @@
       "i": 1,
       "v": "v"
     }
+  ],
+  "2206d04bdce3704d": "Clear",
+  "245d131dbb0ca8de": "Drizzle",
+  "8d097e6b40d94493": "Light rain",
+  "71e3cb73fb3b68d3": "Storm",
+  "46e0609e3e8951f2": [
+    [
+      "working"
+    ],
+    " working · ",
+    [
+      "settled"
+    ],
+    " settled"
+  ],
+  "6e273cbecdaed47a": [
+    [
+      "count"
+    ],
+    " väntar på dig"
   ],
   "bd552766bcbbe3b3": "Skrivbordsapp",
   "d34613bf880c6c24": "Inget att uppdatera",
@@ -37217,12 +37241,6 @@
         ]
       }
     ]
-  ],
-  "6e273cbecdaed47a": [
-    [
-      "count"
-    ],
-    " väntar på dig"
   ],
   "eea200a1bede92b3": [
     [
