@@ -16,6 +16,7 @@ import {
 
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import { registerModelPickerContent } from "../../modelPickerVisibility";
 import { isProviderInstancePickerReady, type ProviderInstanceEntry } from "../../providerInstances";
 import { contextHeat } from "./ComposerModelBadge.logic";
@@ -106,8 +107,9 @@ function PanelBody(props: Parameters<typeof ComposerModelPanelPopup>[0]) {
   }));
   const isCurrent = (entry: ProviderInstanceEntry, model: PickerModel) =>
     entry.instanceId === props.activeInstanceId && model.slug === props.activeModel;
+  const view = useOwnerWindow();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes this picker's mount to global keydown handlers
-  useLayoutEffect(() => registerModelPickerContent(), []);
+  useLayoutEffect(() => registerModelPickerContent(view.document), [view]);
   const [frontState, setFront] = useState(activeIndex);
   // The catalog refreshes on open, so the stored positions are clamped to what is there now.
   const front = Math.min(frontState, Math.max(0, count - 1));

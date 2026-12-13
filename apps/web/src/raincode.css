@@ -65,10 +65,11 @@
 }
 
 /* One key does both: with nothing to send it is the dictation key, and once there is something to send it is the
-   send key. Where voice input is off or unsupported there's no mic, so send stays as it was. */
+   send key. Where voice input is off or unsupported there's no mic, so send stays as it was. Mid-dictation the
+   mic is the stop key, so it stays. */
 [data-chat-composer-form]:has(button[data-composer-dictate]) button[data-composer-send][data-empty],
 [data-chat-composer-form]:has(button[data-composer-send]:not([data-empty]))
-  button[data-composer-dictate] {
+  button[data-composer-dictate][data-idle] {
   display: none;
 }
 

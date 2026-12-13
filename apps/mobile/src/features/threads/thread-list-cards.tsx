@@ -49,7 +49,10 @@ export function ThreadCardHeader(props: { readonly title: string; readonly threa
         <Text className="text-2xs text-foreground-muted">
           {gt`${plural(
             { count: props.threadCount },
-            { one: part`${{ count: props.threadCount }} thread`, other: part`${{ count: props.threadCount }} threads` },
+            {
+              one: part`${{ count: props.threadCount }} thread`,
+              other: part`${{ count: props.threadCount }} threads`,
+            },
           )}`}
         </Text>
       </View>
@@ -78,7 +81,10 @@ export function ThreadCardQuietToggle(props: {
             ? gt`Hide quiet threads`
             : gt`${plural(
                 { count: props.count },
-                { one: part`+${{ count: props.count }} quiet`, other: part`+${{ count: props.count }} quiet` },
+                {
+                  one: part`+${{ count: props.count }} quiet`,
+                  other: part`+${{ count: props.count }} quiet`,
+                },
               )}`}
         </Text>
         <SymbolView
