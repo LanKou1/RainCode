@@ -1047,7 +1047,11 @@ export function shouldCreateNewThreadInCurrentProject(
   openProjectGroupCount: number,
   projectGroupCount: number,
 ): boolean {
-  return !hasEnvironmentFilter && (openProjectGroupCount === 1 || projectGroupCount === 0);
+  // RainCode: the home names the draft's project and switches it there, so New only asks first
+  // when an environment filter is hiding projects.
+  void openProjectGroupCount;
+  void projectGroupCount;
+  return !hasEnvironmentFilter;
 }
 
 /**

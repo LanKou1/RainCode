@@ -1,7 +1,13 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useGT } from "gt-react";
 
-import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
+import {
+  hasUnseenCompletion,
+  resolveThreadListRowStatus,
+} from "@t3tools/client-runtime/state/thread-status";
+import { useUiStateStore } from "../../uiStateStore";
+import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { resolveThreadMark } from "./SidebarThreadRow";
 
 // ponytail: the gauge stops at 40 dots; past that the sentence below carries the counts.
@@ -14,10 +20,22 @@ export function SidebarWeather(props: {
   readonly settledCount: number;
 }) {
   const gt = useGT();
-  const marks = props.threads.map((thread) => ({
-    key: `${thread.environmentId}:${thread.id}`,
-    mark: resolveThreadMark(resolveThreadListRowStatus(thread), false),
-  }));
+  const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const marks = props.threads.map((thread) => {
+    const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+    const status = resolveThreadListRowStatus(thread);
+    const lastVisitedAt = resolveThreadLastVisitedAt(
+      thread.lastVisitedAt,
+      localLastVisitedAtById[key],
+    );
+    return {
+      key,
+      mark: resolveThreadMark(
+        status,
+        status === "ready" && hasUnseenCompletion({ ...thread, lastVisitedAt }),
+      ),
+    };
+  });
   const needsYou = marks.filter((dot) => dot.mark === "needs-you").length;
   const working = marks.filter((dot) => dot.mark === "working").length;
   const busy = needsYou + working;
@@ -44,11 +62,11 @@ export function SidebarWeather(props: {
       <p>
         {condition}
         {" · "}
-        {gt`${{ working }} working · ${{ settled: props.settledCount }} settled`}
-        {needsYou > 0 ? (
+        {gt`${{ working }} working · ${{ waiting: needsYou }} waiting`}
+        {props.settledCount > 0 ? (
           <span className="sr-only">
             {" · "}
-            {gt`${{ count: needsYou }} waiting on you`}
+            {gt`${{ settled: props.settledCount }} settled`}
           </span>
         ) : null}
       </p>

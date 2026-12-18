@@ -7580,6 +7580,15 @@
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "프로젝트 검색",
   "c5411f9b4e5753a8": "프로젝트 검색...",
+  "1bbfd30a652f7e0f": "or start without a project",
+  "f003a9f95602d5f5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to start"
+  ],
+  "99c183d2407cd36d": "Add a project to start",
   "a39800db88f2d5c6": [["project"], " 프로젝트 설정"],
   "67869bdb794465ef": "스레드 검색 결과",
   "234faf7d865dd9e7": "스레드 메시지를 검색할 수 없습니다",
@@ -9480,6 +9489,7 @@
   "5c40f1cc9782862d": "클릭하여 계정 표시",
   "e8077c880effb48e": "클릭하여 계정 숨기기",
   "6df4c22a9ae17336": "사용량 관리",
+  "348af08b0abfeedd": "Add a project",
   "2c283e575bd29741": "미디어",
   "b03fcaabf3fbb5a4": "스크린샷 표시",
   "f25f86888fdd2484": "접근성 JSON 표시",
@@ -10568,11 +10578,26 @@
   "6837963e9a802a65": "현재 폴더",
   "cf13d3cec58613fb": "프로젝트 없음",
   "08ff4b5e32bc46b8": "일치하는 프로젝트가 없습니다.",
+  "90f531e74be9f1ea": ["What should we build in ", ["project"], "?"],
+  "e89f7d6b263386e0": "What should we build?",
   "7ac4455553fe632a": "계속",
   "dbdefddd97dbdbac": "스레드 이동",
   "2eb5dc55455e0d27": "(빈 응답)",
   "afe99176d9110617": "이 응답에서 포크",
   "11fc20f20336b19a": "이 응답에 답장",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed"],
+        "other": [["count"], " files changed"]
+      }
+    ]
+  ],
+  "12f13275c25ef48f": "Revert to before this turn",
+  "1263b9b710097d90": "Undo",
+  "a1c37709107371b4": "Review",
   "f6958f38dc87c712": "이 응답에서 포크",
   "72f8e14b1246d224": "이 응답에 답장",
   "b4d65967585aebbc": ["메시지로 이동: ", ["text"]],
@@ -10771,6 +10796,10 @@
   "72c2bd3bc227aba3": "보통",
   "75cdbffdefbbae3a": "초고속 모드 켜짐",
   "79c3a186139f8c86": "고속 모드 켜짐",
+  "a772b49a38a3db40": "What went wrong?",
+  "0cb5a221e9e13a4e": "The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.",
+  "b29e1856c4aab31f": "This machine",
+  "275a97b4af3c6482": "Copy command, for a terminal",
   "46119b67f9a0235a": [["time"], "에 재개"],
   "d476966d0432c477": [["time"], "에 초기화됨"],
   "48ccf4190b671dc7": [["time"], "에 초기화"],
@@ -11230,6 +11259,7 @@
     ]
   ],
   "4c363d865e9f082e": "프로젝트 선택",
+  "3054a3b9fe618eeb": ["In group ", ["name"]],
   "ef55c7c0c9d77ed5": [
     [
       "count",
@@ -13608,6 +13638,17 @@
   "9864e63ca4ff358a": "입력창 닫기",
   "29fb3b6df867952f": "댓글",
   "e7588632064e0364": "복사됨",
+  "b5d49146d29126c6": [
+    "or run",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
   "3b15f9504d621ef8": "검토를 제출할 수 없습니다",
   "c92c71007261fb79": "검토 제출됨",
   "ea920c951eb5d3d8": "충돌 해결",
@@ -21158,7 +21199,8 @@
   "245d131dbb0ca8de": "Drizzle",
   "8d097e6b40d94493": "Light rain",
   "71e3cb73fb3b68d3": "Storm",
-  "46e0609e3e8951f2": [["working"], " working · ", ["settled"], " settled"],
+  "3926e2257957d4ab": [["working"], " working · ", ["waiting"], " waiting"],
+  "38963ce37ec537e5": [["settled"], " settled"],
   "6e273cbecdaed47a": [["count"], "개가 응답 대기 중"],
   "bd552766bcbbe3b3": "데스크톱 앱",
   "d34613bf880c6c24": "업데이트할 항목 없음",

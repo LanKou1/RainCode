@@ -53,6 +53,7 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
+import { ChatHeaderGitControls, type ChatHeaderGitProps } from "./ChatHeaderGitControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 interface ChatHeaderProps {
@@ -69,6 +70,8 @@ interface ChatHeaderProps {
   onNewThreadInProject?: (() => void) | undefined;
   onOpenProjectSettings?: (() => void) | undefined;
   onFindInThread?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  /** A server thread's Git row; absent on drafts and folders that are not repositories. */
+  git?: ChatHeaderGitProps | undefined;
 }
 
 function resolveRenameCommit(input: {
@@ -94,6 +97,7 @@ export const ChatHeader = memo(function ChatHeader({
   onNewThreadInProject,
   onOpenProjectSettings,
   onFindInThread,
+  git,
 }: ChatHeaderProps) {
   const gt = useGT();
   const projects = useProjects();
@@ -295,7 +299,7 @@ export const ChatHeader = memo(function ChatHeader({
     <div
       ref={breadcrumbContainerRef}
       className={cn(
-        "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
+        "@container/header-actions flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
         rightPanelOpen ? "pr-10" : "pr-24",
       )}
       onContextMenu={handleHeaderContextMenu}
@@ -455,6 +459,13 @@ export const ChatHeader = memo(function ChatHeader({
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
+      {isServerThread && git ? (
+        <ChatHeaderGitControls
+          {...git}
+          environmentId={activeThreadEnvironmentId}
+          threadRef={activeThreadRef}
+        />
+      ) : null}
     </div>
   );
 });

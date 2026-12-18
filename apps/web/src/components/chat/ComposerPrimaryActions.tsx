@@ -382,6 +382,7 @@ export const ComposerPrimaryActions = memo(function ComposerPrimaryActions({
         {children}
         <button
           type="submit"
+          data-composer-answer=""
           className={cn(messageActionPillClassName, "h-8 sm:h-7", compact ? "px-3" : "px-4")}
           {...pointerFocusProps}
           onClick={(event) => {

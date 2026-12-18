@@ -2629,7 +2629,7 @@ export function resolveThreadMark(status: string, isUnread: boolean): ThreadMark
 }
 
 // Quiet rows carry no mark, so the few that do stand out. Working rows drizzle; when the run ends
-// the rain stops and a dot lands in its place.
+// the rain stops and its mark lands in its place.
 function ThreadMark({ mark }: { mark: ThreadMarkKind }) {
   const [previous, setPrevious] = useState(mark);
   const [landing, setLanding] = useState(false);

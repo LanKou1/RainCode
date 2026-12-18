@@ -8,6 +8,7 @@ import {
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { RegistryContext } from "@effect/atom-react";
 import { T, useGT, plural, part } from "gt-react";
+import { ChevronDownIcon } from "lucide-react";
 import {
   createContext,
   memo,
@@ -36,7 +37,7 @@ import {
   shouldShowInstanceBadge,
   type ProviderInstanceEntry,
 } from "../../providerInstances";
-import { pickerModelsFor } from "./composerModelPicker";
+import { pickerModelsFor, usePickerControls } from "./composerModelPicker";
 import { ComposerModelKnob } from "./ComposerModelKnob";
 import { ComposerModelPanelPopup } from "./ComposerModelPanel";
 import type { TraitsSelectionInput } from "./TraitsPicker";
@@ -513,6 +514,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
               />
             </ComposerModelKnob>
           </SharedTooltipTrigger>
+        ) : null}
+        {showBadge && props.badge ? (
+          <BadgeLabel name={triggerLabel} traits={props.badge.traits} />
         ) : (
           <span
             className={cn("flex min-w-0 flex-1 items-center", size === "xs" ? "gap-1" : "gap-1.5")}
@@ -698,3 +702,25 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     </Popover>
   );
 });
+
+/** The model and effort in plain words beside the badge, so the choice reads without decoding the badge. */
+function BadgeLabel(props: { name: string; traits: TraitsSelectionInput | null }) {
+  return (
+    <span
+      data-composer-model-label=""
+      className="ms-2 flex min-w-0 items-center gap-1 text-sm font-normal text-muted-foreground max-sm:hidden"
+    >
+      <span className="truncate">
+        {props.name}
+        {props.traits ? <BadgeEffort traits={props.traits} /> : null}
+      </span>
+      <ChevronDownIcon aria-hidden="true" className="size-3 shrink-0 opacity-70" />
+    </span>
+  );
+}
+
+function BadgeEffort(props: { traits: TraitsSelectionInput }) {
+  const effort = usePickerControls(props.traits)?.effort;
+  const level = effort?.levels[effort.at];
+  return level ? ` · ${level.label}` : null;
+}

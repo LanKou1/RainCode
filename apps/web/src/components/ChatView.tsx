@@ -380,6 +380,7 @@ import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
+import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
 import { sideThreadComposer, sideThreadKindOf } from "@t3tools/client-runtime/side-thread";
@@ -4207,6 +4208,22 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              {...(isServerThread &&
+              isGitRepo &&
+              gitCwd &&
+              activeProject &&
+              !activeProject.isScratch
+                ? {
+                    git: {
+                      gitCwd,
+                      projectName: activeProject.title,
+                      keybindings,
+                      availableEditors,
+                      showOpenInPicker,
+                      onOpenChanges: openChangesFromThreadPanelStable,
+                    },
+                  }
+                : {})}
             />
           </header>
         )}
@@ -4423,7 +4440,14 @@ export default function ChatView(props: ChatViewProps) {
                             : undefined
                         }
                       >
-                        {/* RainCode: no headline on the home; the dots (or nothing) say enough. */}
+                        {/* RainCode: no headline words on the home, only which project the draft is in. */}
+                        <div data-raincode-home-project="">
+                          <DraftHeroHeadline
+                            draftId={draftId}
+                            activeProjectRef={activeProjectRef}
+                            activeProjectTitle={activeProject?.title ?? null}
+                          />
+                        </div>
                       </div>
                     </div>
                   ) : null}

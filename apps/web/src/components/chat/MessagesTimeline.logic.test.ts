@@ -415,6 +415,16 @@ describe("deriveMessagesTimelineRows", () => {
         row.kind === "message" && row.message.role === "user",
     );
     expect(userRow?.revertTurnCount).toBe(0);
+    expect(rows.map((row) => row.kind)).toEqual(["message", "message", "turn-changes"]);
+    expect(rows.at(-1)).toMatchObject({
+      kind: "turn-changes",
+      runId: "turn-1",
+      fileCount: 1,
+      additions: 3,
+      deletions: 1,
+      fileNames: ["index.ts"],
+      revert: { turnCount: 0, messageId: "user-1" },
+    });
   });
 
   it.each([1])("folds %i completed activities after the terminal response", (count) => {

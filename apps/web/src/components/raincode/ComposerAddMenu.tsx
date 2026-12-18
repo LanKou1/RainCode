@@ -19,7 +19,7 @@ export function ComposerAddMenu(props: {
             type="button"
             data-composer-add=""
             aria-label={gt`Add files or a folder`}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full ps-2 pe-2.5 font-mono text-3xs tracking-widest text-muted-foreground uppercase ring-1 ring-border transition-colors ring-inset hover:text-foreground data-popup-open:text-foreground"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full ps-2 pe-2.5 text-xs text-muted-foreground ring-1 ring-border transition-colors ring-inset hover:text-foreground data-popup-open:text-foreground"
           />
         }
       >

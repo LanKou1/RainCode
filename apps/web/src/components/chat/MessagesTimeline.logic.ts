@@ -78,6 +78,7 @@ import {
   type TurnItemId,
 } from "@t3tools/contracts";
 import type { ThreadRunSummary } from "@t3tools/client-runtime/state/shell";
+import { turnChanges, turnHasChanges } from "@t3tools/client-runtime/state/thread-repositories";
 import type { ThreadHistoryGapSeam } from "@t3tools/client-runtime/state/threads";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import { resolveT3McpToolDefinition } from "@t3tools/shared/t3McpToolPresentation";
@@ -716,6 +717,19 @@ type MessagesTimelineRowContent =
       groupedWithPrevious?: boolean;
       /** Set when the message above is a steer too, so the label shows once. */
       continuesSteer?: boolean;
+    }
+  | {
+      /** A finished turn's changed files, after its final reply. */
+      kind: "turn-changes";
+      id: string;
+      createdAt: string;
+      runId: RunId;
+      fileCount: number;
+      additions: number;
+      deletions: number;
+      fileNames: ReadonlyArray<string>;
+      /** The turn's prompt and the turn count reverting to it restores. */
+      revert?: { readonly turnCount: number; readonly messageId: MessageId };
     }
   | {
       kind: "assistant-meta";
@@ -2938,8 +2952,11 @@ export function deriveMessagesTimelineRows(
     }
   }
 
-  const result = attachTrailingToolGroupsToAssistant(
-    attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
+  const result = withTurnChangesRows(
+    attachTrailingToolGroupsToAssistant(
+      attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
+    ),
+    input.turnDiffSummaries,
   );
   return result.map((row, index) => {
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
@@ -2953,6 +2970,66 @@ export function deriveMessagesTimelineRows(
       groupedWithPrevious && messageIsSteer(row.message) && messageIsSteer(previous.message);
     if (!groupedWithNext && !groupedWithPrevious) return row;
     return { ...row, groupedWithNext, groupedWithPrevious, continuesSteer };
+  });
+}
+
+const TURN_CHANGES_FILE_NAMES = 3;
+
+/** Ends each finished turn that changed files with one row after its final reply and footer. */
+function withTurnChangesRows(
+  rows: ReadonlyArray<MessagesTimelineRow>,
+  summaries: ReadonlyArray<TurnDiffSummary>,
+): ReadonlyArray<MessagesTimelineRow> {
+  const summaryByRunId = new Map(
+    summaries.filter(turnHasChanges).map((summary) => [summary.runId, summary]),
+  );
+  if (summaryByRunId.size === 0) return rows;
+  const lastRowIndexByRunId = new Map<RunId, number>();
+  const revertByRunId = new Map<RunId, { turnCount: number; messageId: MessageId }>();
+  rows.forEach((row, index) => {
+    if (row.kind === "message" && row.message.runId != null) {
+      const { runId, role, id } = row.message;
+      if (role === "user" && row.revertTurnCount !== undefined && !revertByRunId.has(runId)) {
+        revertByRunId.set(runId, { turnCount: row.revertTurnCount, messageId: id });
+      }
+      if (role === "assistant" && row.showAssistantMeta && summaryByRunId.has(runId)) {
+        lastRowIndexByRunId.set(runId, index);
+      }
+    } else if (
+      row.kind === "assistant-meta" &&
+      row.message.runId != null &&
+      lastRowIndexByRunId.has(row.message.runId)
+    ) {
+      lastRowIndexByRunId.set(row.message.runId, index);
+    }
+  });
+  if (lastRowIndexByRunId.size === 0) return rows;
+  const insertAfter = new Map([...lastRowIndexByRunId].map(([runId, index]) => [index, runId]));
+  return rows.flatMap((row, index) => {
+    const runId = insertAfter.get(index);
+    const summary = runId === undefined ? undefined : summaryByRunId.get(runId);
+    if (runId === undefined || summary === undefined) return [row];
+    const { rootFiles, repositories, totals } = turnChanges(summary);
+    const paths = [...rootFiles, ...repositories.flatMap((repository) => repository.files)].map(
+      (file) => file.path,
+    );
+    const revert = revertByRunId.get(runId);
+    return [
+      row,
+      {
+        kind: "turn-changes",
+        id: `turn-changes:${runId}`,
+        createdAt: summary.completedAt,
+        runId,
+        fileCount: totals.count,
+        additions: totals.additions,
+        deletions: totals.deletions,
+        fileNames: paths
+          .slice(0, TURN_CHANGES_FILE_NAMES)
+          .map((path) => path.slice(path.lastIndexOf("/") + 1)),
+        ...(revert ? { revert } : {}),
+      },
+    ];
   });
 }
 
@@ -3349,6 +3426,19 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.title === bc.title &&
         a.failed === bc.failed &&
         a.failure === bc.failure
+      );
+    }
+
+    case "turn-changes": {
+      const bt = b as typeof a;
+      return (
+        a.createdAt === bt.createdAt &&
+        a.fileCount === bt.fileCount &&
+        a.additions === bt.additions &&
+        a.deletions === bt.deletions &&
+        a.fileNames.join("\0") === bt.fileNames.join("\0") &&
+        a.revert?.turnCount === bt.revert?.turnCount &&
+        a.revert?.messageId === bt.revert?.messageId
       );
     }
 

@@ -8843,6 +8843,15 @@
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Szukaj projektów",
   "c5411f9b4e5753a8": "Szukaj projektów...",
+  "1bbfd30a652f7e0f": "or start without a project",
+  "f003a9f95602d5f5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to start"
+  ],
+  "99c183d2407cd36d": "Add a project to start",
   "a39800db88f2d5c6": ["Ustawienia projektu dla ", ["project"]],
   "67869bdb794465ef": "Wyniki wyszukiwania wątków",
   "234faf7d865dd9e7": "Nie udało się przeszukać wiadomości wątków",
@@ -11103,6 +11112,7 @@
   "5c40f1cc9782862d": "Kliknij, aby pokazać konto",
   "e8077c880effb48e": "Kliknij, aby ukryć konto",
   "6df4c22a9ae17336": "Zarządzaj użyciem",
+  "348af08b0abfeedd": "Add a project",
   "2c283e575bd29741": "Multimedia",
   "b03fcaabf3fbb5a4": "Pokaż zrzut ekranu",
   "f25f86888fdd2484": "Pokaż JSON dostępności",
@@ -12265,11 +12275,26 @@
   "6837963e9a802a65": "Bieżący folder",
   "cf13d3cec58613fb": "Brak projektu",
   "08ff4b5e32bc46b8": "Brak pasujących projektów.",
+  "90f531e74be9f1ea": ["What should we build in ", ["project"], "?"],
+  "e89f7d6b263386e0": "What should we build?",
   "7ac4455553fe632a": "Kontynuuj",
   "dbdefddd97dbdbac": "Przenieś wątek",
   "2eb5dc55455e0d27": "(pusta odpowiedź)",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",
   "11fc20f20336b19a": "Odpowiedz na tę odpowiedź",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed"],
+        "other": [["count"], " files changed"]
+      }
+    ]
+  ],
+  "12f13275c25ef48f": "Revert to before this turn",
+  "1263b9b710097d90": "Undo",
+  "a1c37709107371b4": "Review",
   "f6958f38dc87c712": "Forkuj z tej odpowiedzi",
   "72f8e14b1246d224": "Odpowiedz na tę odpowiedź",
   "b4d65967585aebbc": ["Przejdź do wiadomości: ", ["text"]],
@@ -12471,6 +12496,10 @@
   "72c2bd3bc227aba3": "Normalny",
   "75cdbffdefbbae3a": "Tryb ultraszybki włączony",
   "79c3a186139f8c86": "Tryb szybki włączony",
+  "a772b49a38a3db40": "What went wrong?",
+  "0cb5a221e9e13a4e": "The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.",
+  "b29e1856c4aab31f": "This machine",
+  "275a97b4af3c6482": "Copy command, for a terminal",
   "46119b67f9a0235a": ["Wznawia się ", ["time"]],
   "d476966d0432c477": ["Reset ", ["time"]],
   "48ccf4190b671dc7": ["Reset o ", ["time"]],
@@ -13009,6 +13038,7 @@
     ]
   ],
   "4c363d865e9f082e": "Wybierz projekt",
+  "3054a3b9fe618eeb": ["In group ", ["name"]],
   "ef55c7c0c9d77ed5": [
     [
       "count",
@@ -15594,6 +15624,17 @@
   "9864e63ca4ff358a": "Zamknij edytor",
   "29fb3b6df867952f": "Skomentuj",
   "e7588632064e0364": "Skopiowano",
+  "b5d49146d29126c6": [
+    "or run",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
   "3b15f9504d621ef8": "Nie udało się przesłać przeglądu",
   "c92c71007261fb79": "Przesłano przegląd",
   "ea920c951eb5d3d8": "Rozwiąż konflikty",
@@ -23882,7 +23923,8 @@
   "245d131dbb0ca8de": "Drizzle",
   "8d097e6b40d94493": "Light rain",
   "71e3cb73fb3b68d3": "Storm",
-  "46e0609e3e8951f2": [["working"], " working · ", ["settled"], " settled"],
+  "3926e2257957d4ab": [["working"], " working · ", ["waiting"], " waiting"],
+  "38963ce37ec537e5": [["settled"], " settled"],
   "6e273cbecdaed47a": [["count"], " czeka na ciebie"],
   "bd552766bcbbe3b3": "Aplikacja desktopowa",
   "d34613bf880c6c24": "Nic do zaktualizowania",

@@ -128,6 +128,23 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 0 18px -2px rgba(124, 110, 255, 0.75) !important;
 }
+/* With nothing to send the key rests quiet, so the glow only ever means "this will send". */
+[data-chat-composer-form] button[data-composer-dictate][data-idle],
+[data-chat-composer-form] button[data-composer-dictate][data-idle]:hover:not(:disabled) {
+  background: #ececea !important;
+  color: #55545a !important;
+  box-shadow: inset 0 0 0 1px #d2d2d0 !important;
+}
+.dark [data-chat-composer-form] button[data-composer-dictate][data-idle],
+.dark [data-chat-composer-form] button[data-composer-dictate][data-idle]:hover:not(:disabled) {
+  background: #1c1c21 !important;
+  color: #a3a3ad !important;
+  box-shadow: inset 0 0 0 1px #2e2d33 !important;
+}
+.dark [data-chat-composer-form] button[data-composer-dictate][data-idle]:hover:not(:disabled) {
+  color: #ededf0 !important;
+  box-shadow: inset 0 0 0 1px #45454d !important;
+}
 /* T3 paints its send button with an SVG gradient layer; Tenon's key is flat. */
 [data-chat-composer-form] button[data-composer-send] > span.absolute {
   display: none;
@@ -155,13 +172,99 @@
   }
 }
 
-/* The row under the box (checkout, branch, access) reads like Tenon's hardware labels. */
-[data-slot="composer-context-strip"],
-[data-slot="composer-context-strip"] button {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 10px !important;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+/* A question from the agent is part of the box, not a card tucked behind it: same width, same corners, and the
+   box's own top edge becomes the rule between the choices and the reply. */
+[data-chat-composer-form]:has([data-composer-banner-surface="attached"]) {
+  --chat-composer-drawer-inset: 0px;
+}
+[data-chat-composer-form] [data-composer-banner-surface="attached"]::before {
+  border-top-left-radius: 29px !important;
+  border-top-right-radius: 29px !important;
+}
+[data-chat-composer-form]:has([data-composer-banner-surface="attached"])
+  [data-chat-composer-main-surface] {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+/* Answering is sending: Submit is the key, on the right where send always sits. */
+[data-chat-composer-form] div:has(> button[data-composer-answer]) {
+  margin-inline-start: auto;
+}
+[data-chat-composer-form] button[data-composer-answer] {
+  height: 36px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  color: #fff;
+  background:
+    radial-gradient(
+      120% 75% at 50% 118%,
+      rgba(168, 140, 255, 0.95) 0%,
+      rgba(104, 96, 255, 0.55) 38%,
+      rgba(40, 52, 150, 0) 72%
+    ),
+    linear-gradient(180deg, #1c2452 0%, #11163a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(132, 150, 255, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 14px -3px rgba(112, 100, 255, 0.6);
+}
+[data-chat-composer-form] button[data-composer-answer]:disabled {
+  background: #e5e5e5;
+  color: #9a9a98;
+  box-shadow: none;
+  opacity: 1;
+}
+.dark [data-chat-composer-form] button[data-composer-answer]:disabled {
+  background: #26252b;
+  color: #6b6a70;
+}
+
+/* Home: which project the draft is in, as one quiet line above the box. T3's headline keeps its picker and its
+   "start without a project" link; only the question words around the name are dropped. */
+[data-raincode-home-project] > div {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: none;
+  padding-inline: 18px;
+}
+[data-raincode-home-project] [data-inline] {
+  width: auto;
+  min-width: 0;
+}
+[data-raincode-home-project] h1 {
+  width: auto;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: start;
+}
+[data-raincode-home-project] h1,
+[data-raincode-home-project] h1 > span {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+[data-raincode-home-project] [data-inline] h1 > span:first-child,
+[data-raincode-home-project] [data-inline] h1 > span:last-child > span:last-child {
+  display: none;
+}
+[data-raincode-home-project] [data-draft-project-trigger]::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-inline-start: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.55;
+  translate: 0 -2px;
+  rotate: 45deg;
+}
+[data-raincode-home-project] p {
+  width: auto;
+  margin-top: 0;
+  flex: none;
+  font-size: 12.5px;
 }
 
 /* User bubbles: a readable measure, Archivo like the box they came from. */
@@ -935,9 +1038,15 @@
   font-weight: 300;
   color: var(--sidebar-muted-foreground);
 }
+[data-rc-weather] p {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 [data-rc-gauge] {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 5px;
 }
 [data-rc-gauge] [data-rc-pip] {
@@ -946,6 +1055,7 @@
 }
 [data-rc-pips] {
   display: flex;
+  align-items: center;
   gap: 3px;
 }
 [data-rc-pip] {
@@ -957,12 +1067,30 @@
 [data-rc-pip="needs-you"] {
   background: var(--color-monsoon);
 }
+/* A still streak, the row's drizzle without the motion. */
 [data-rc-pip="working"] {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--sidebar-muted-foreground);
+  width: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--color-monsoon) 45%, var(--sidebar-foreground));
+  height: 5px;
+  rotate: 20deg;
 }
+[data-rc-gauge] [data-rc-pip="working"] {
+  width: 1.5px;
+  height: 6px;
+}
+/* Done is a hollow ring, so only "needs you" is a filled dot. It overhangs its slot to stay a ring at this size. */
 [data-rc-pip="done"] {
-  background: var(--sidebar-foreground);
+  width: 6px;
+  height: 6px;
+  margin: -1px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px var(--sidebar-muted-foreground);
+}
+[data-rc-gauge] [data-rc-pip="done"] {
+  width: 7px;
+  height: 7px;
+  box-shadow: inset 0 0 0 1.5px var(--sidebar-muted-foreground);
 }
 [data-rc-pip="failed"] {
   background: var(--destructive);
@@ -1024,12 +1152,14 @@
   position: absolute;
   inset: 2px;
   border-radius: 50%;
-  background: var(--sidebar-foreground);
-}
-[data-rc-mark="needs-you"]::after {
   background: var(--color-monsoon);
 }
-/* When a run ends the rain stops and the dot lands in its place. */
+[data-rc-mark="done"]::after {
+  inset: 0.5px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--sidebar-muted-foreground);
+}
+/* When a run ends the rain stops and its mark lands in its place. */
 [data-rc-landing]::after {
   animation: rc-land 280ms cubic-bezier(0.3, 1.6, 0.6, 1) both;
 }
@@ -1126,14 +1256,10 @@
 [data-rc-folder-row]:has([data-rc-why]) [data-rc-title] {
   color: var(--sidebar-foreground);
 }
-/* Only the open thread shows its age; a column of "9d" is noise. */
 [data-rc-time] {
   font-size: 11px;
   font-weight: 300;
-  color: var(--sidebar-muted-foreground);
-}
-[data-rc-folder-row] [data-sidebar-row]:not([aria-current]) [data-rc-time] {
-  visibility: hidden;
+  color: color-mix(in srgb, var(--sidebar-muted-foreground) 80%, transparent);
 }
 /* The Settled and Snoozed shelves share the open thread's faint tint. */
 [data-testid="sidebar-row-slim"][aria-current] {

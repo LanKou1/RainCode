@@ -7930,6 +7930,15 @@
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Search projects",
   "c5411f9b4e5753a8": "Search projects...",
+  "1bbfd30a652f7e0f": "or start without a project",
+  "f003a9f95602d5f5": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to start"
+  ],
+  "99c183d2407cd36d": "Add a project to start",
   "a39800db88f2d5c6": ["Project settings for ", ["project"]],
   "67869bdb794465ef": "Thread search results",
   "234faf7d865dd9e7": "Couldn't search thread messages",
@@ -9943,6 +9952,7 @@
   "5c40f1cc9782862d": "Click to reveal account",
   "e8077c880effb48e": "Click to hide account",
   "6df4c22a9ae17336": "Manage usage",
+  "348af08b0abfeedd": "Add a project",
   "2c283e575bd29741": "Media",
   "b03fcaabf3fbb5a4": "Show screenshot",
   "f25f86888fdd2484": "Show accessibility JSON",
@@ -11073,11 +11083,26 @@
   "6837963e9a802a65": "Current folder",
   "cf13d3cec58613fb": "No project",
   "08ff4b5e32bc46b8": "No matching projects.",
+  "90f531e74be9f1ea": ["What should we build in ", ["project"], "?"],
+  "e89f7d6b263386e0": "What should we build?",
   "7ac4455553fe632a": "Continue",
   "dbdefddd97dbdbac": "Move thread",
   "2eb5dc55455e0d27": "(empty response)",
   "afe99176d9110617": "Fork from this response",
   "11fc20f20336b19a": "Reply to this response",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed"],
+        "other": [["count"], " files changed"]
+      }
+    ]
+  ],
+  "12f13275c25ef48f": "Revert to before this turn",
+  "1263b9b710097d90": "Undo",
+  "a1c37709107371b4": "Review",
   "f6958f38dc87c712": "Fork from this response",
   "72f8e14b1246d224": "Reply to this response",
   "b4d65967585aebbc": ["Jump to message: ", ["text"]],
@@ -11277,6 +11302,10 @@
   "72c2bd3bc227aba3": "Normal",
   "75cdbffdefbbae3a": "Ultrafast mode on",
   "79c3a186139f8c86": "Fast mode on",
+  "a772b49a38a3db40": "What went wrong?",
+  "0cb5a221e9e13a4e": "The agent reads T3 Code's logs and source here, and asks before it applies a fix or posts anything.",
+  "b29e1856c4aab31f": "This machine",
+  "275a97b4af3c6482": "Copy command, for a terminal",
   "46119b67f9a0235a": ["Resumes ", ["time"]],
   "d476966d0432c477": ["Reset ", ["time"]],
   "48ccf4190b671dc7": ["Resets ", ["time"]],
@@ -11746,6 +11775,7 @@
     ]
   ],
   "4c363d865e9f082e": "Choose a project",
+  "3054a3b9fe618eeb": ["In group ", ["name"]],
   "ef55c7c0c9d77ed5": [
     [
       "count",
@@ -14185,6 +14215,17 @@
   "9864e63ca4ff358a": "Close composer",
   "29fb3b6df867952f": "Comment",
   "e7588632064e0364": "Copied",
+  "b5d49146d29126c6": [
+    "or run",
+    {
+      "t": "code",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    }
+  ],
   "3b15f9504d621ef8": "The review could not be submitted",
   "c92c71007261fb79": "Review submitted",
   "ea920c951eb5d3d8": "Resolve conflicts",
@@ -21994,7 +22035,8 @@
   "245d131dbb0ca8de": "Drizzle",
   "8d097e6b40d94493": "Light rain",
   "71e3cb73fb3b68d3": "Storm",
-  "46e0609e3e8951f2": [["working"], " working · ", ["settled"], " settled"],
+  "3926e2257957d4ab": [["working"], " working · ", ["waiting"], " waiting"],
+  "38963ce37ec537e5": [["settled"], " settled"],
   "6e273cbecdaed47a": [["count"], " waiting on you"],
   "bd552766bcbbe3b3": "Desktop app",
   "d34613bf880c6c24": "Nothing to update",

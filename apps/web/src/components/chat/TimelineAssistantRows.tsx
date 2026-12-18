@@ -12,7 +12,8 @@ import {
   agentDelegateWorktrees,
   agentWorkingDirectories,
 } from "@t3tools/client-runtime/workspace-basename-lookup";
-import { T, useGT, useMessages } from "gt-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { use, useState } from "react";
 import { type ChatMessage } from "../../types";
 import ChatMarkdown from "../ChatMarkdown";
@@ -34,6 +35,9 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { DiffStatLabel } from "./DiffStatLabel";
+import { rightPanelHostRef, useRightPanelStore } from "../../rightPanelStore";
+import { useDiffPanelStore } from "../../diffPanelStore";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -463,6 +467,73 @@ export function McpAppTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "
         awaitingUser={awaitingUser}
         onFullscreenChange={(fullscreen) => ctx.onAppFullscreenChange(row.id, fullscreen)}
       />
+    </div>
+  );
+}
+
+export function TurnChangesTimelineRow({
+  row,
+}: {
+  row: Extract<TimelineRow, { kind: "turn-changes" }>;
+}) {
+  const ctx = use(TimelineRowCtx);
+  const activity = use(TimelineRowActivityCtx);
+  const gt = useGT();
+  const { threadRef } = ctx;
+  const count = row.fileCount;
+  const remaining = count - row.fileNames.length;
+  // The diff panel shows the route thread, so a side chat hosted by another thread offers none.
+  const canReview =
+    threadRef !== null &&
+    scopedThreadKey(rightPanelHostRef(threadRef)) === scopedThreadKey(threadRef);
+  const revert = ctx.canOperateThread ? row.revert : undefined;
+
+  return (
+    <div className="px-1">
+      <div className="flex h-9 min-w-0 items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl border border-border/70 ps-3 pe-1 text-xs text-muted-foreground">
+        <span className="shrink-0 font-medium text-foreground/80">
+          {gt`${plural({ count }, { one: part`${{ count }} file changed`, other: part`${{ count }} files changed` })}`}
+        </span>
+        <DiffStatLabel
+          additions={row.additions}
+          deletions={row.deletions}
+          layout="inline"
+          className="shrink-0"
+        />
+        <span className="min-w-0 flex-1 truncate">
+          {row.fileNames.join(", ")}
+          {remaining > 0 ? `, +${remaining}` : null}
+        </span>
+        {revert ? (
+          <SharedTooltipTrigger
+            render={
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                disabled={activity.isRevertingCheckpoint || activity.isWorking}
+                onClick={() => ctx.onRevertToTurnCount(revert.turnCount, revert.messageId)}
+              />
+            }
+            label={gt`Revert to before this turn`}
+          >
+            {gt({ context: "verb, reverts a turn's changes" })`Undo`}
+          </SharedTooltipTrigger>
+        ) : null}
+        {canReview ? (
+          <Button
+            type="button"
+            size="xs"
+            variant="ghost"
+            onClick={() => {
+              useDiffPanelStore.getState().selectTurn(threadRef, row.runId);
+              useRightPanelStore.getState().open(threadRef, "diff");
+            }}
+          >
+            {gt({ context: "verb, opens a turn's diff" })`Review`}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }
