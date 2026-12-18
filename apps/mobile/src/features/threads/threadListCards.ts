@@ -1,22 +1,22 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
 import {
-  resolveThreadListV2RowStatus,
+  resolveThreadListRowStatus,
   threadHasUnseenCompletion,
-  type ThreadListV2ListItem,
-  type ThreadListV2PendingListItem,
-  type ThreadListV2ThreadListItem,
-} from "./threadListV2";
+  type ThreadListRowItem,
+  type ThreadListPendingListItem,
+  type ThreadListThreadRow,
+} from "./threadList";
 
 // RainCode: the thread list as one card per project, ordered by what needs attention.
 
 export type ThreadCardMark = "needs-you" | "working" | "failed" | "done" | null;
 
 export function threadCardMark(
-  thread: Parameters<typeof resolveThreadListV2RowStatus>[0] &
+  thread: Parameters<typeof resolveThreadListRowStatus>[0] &
     Parameters<typeof threadHasUnseenCompletion>[0],
 ): ThreadCardMark {
-  const status = resolveThreadListV2RowStatus(thread);
+  const status = resolveThreadListRowStatus(thread);
   if (status === "approval" || status === "input" || status === "request") return "needs-you";
   if (status === "working") return "working";
   if (status === "failed" || status === "limited") return "failed";
@@ -41,7 +41,7 @@ export interface ThreadCardHeaderItem {
 export interface ThreadCardThreadItem {
   readonly type: "card-thread";
   readonly key: string;
-  readonly row: ThreadListV2ThreadListItem;
+  readonly row: ThreadListThreadRow;
   readonly mark: ThreadCardMark;
   /** The card's top thread when it needs you: drawn raised. */
   readonly star: boolean;
@@ -58,7 +58,7 @@ export interface ThreadCardQuietItem {
 }
 
 export type ThreadCardListItem =
-  | ThreadListV2PendingListItem
+  | ThreadListPendingListItem
   | ThreadCardHeaderItem
   | ThreadCardThreadItem
   | ThreadCardQuietItem;
@@ -67,27 +67,27 @@ interface ProjectGroup {
   readonly key: string;
   readonly title: string;
   readonly firstIndex: number;
-  readonly active: Array<{ row: ThreadListV2ThreadListItem; mark: ThreadCardMark }>;
-  readonly quiet: ThreadListV2ThreadListItem[];
+  readonly active: Array<{ row: ThreadListThreadRow; mark: ThreadCardMark }>;
+  readonly quiet: ThreadListThreadRow[];
 }
 
 /** Regroups the list's rows into project cards; snoozed and settled rows fold into "quiet". */
 export function buildThreadCardItems(input: {
-  readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  readonly items: ReadonlyArray<ThreadListRowItem>;
   readonly projectOf: (thread: EnvironmentThreadShell) => {
     readonly key: string;
     readonly title: string;
   };
   readonly expandedQuiet: ReadonlySet<string>;
 }): ThreadCardListItem[] {
-  const pending: ThreadListV2PendingListItem[] = [];
+  const pending: ThreadListPendingListItem[] = [];
   const groups = new Map<string, ProjectGroup>();
   input.items.forEach((item, index) => {
-    if (item.type === "v2-pending") {
+    if (item.type === "list-pending") {
       pending.push(item);
       return;
     }
-    if (item.type !== "v2-thread") return;
+    if (item.type !== "list-thread") return;
     const project = input.projectOf(item.item.thread);
     let group = groups.get(project.key);
     if (!group) {
@@ -166,7 +166,7 @@ export function threadCardItemsAreEqual(
 ): boolean {
   if (previous.type !== item.type || previous.key !== item.key) return false;
   switch (item.type) {
-    case "v2-pending":
+    case "list-pending":
       return previous === item;
     case "card-header":
       return (

@@ -3,12 +3,12 @@ import { expect, it } from "vite-plus/test";
 
 import { makeThreadShellFixture } from "../../test-fixtures";
 import { buildThreadCardItems } from "./threadListCards";
-import { buildThreadListV2ListItems } from "./threadListV2";
+import { buildThreadListRowItems } from "./threadList";
 
 function rows(
   threads: ReadonlyArray<{ id: string; project: string; slim?: boolean; approval?: boolean }>,
 ) {
-  return buildThreadListV2ListItems({
+  return buildThreadListRowItems({
     pendingTasks: [],
     items: threads.map((thread) => ({
       thread: makeThreadShellFixture({
