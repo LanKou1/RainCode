@@ -12,6 +12,7 @@ import { cn } from "~/lib/utils";
 import { useEnvironmentQuery } from "~/state/query";
 import { vcsEnvironment } from "~/state/vcs";
 import GitActionsControl from "../GitActionsControl";
+import { shortcutLabelForCommand } from "../../keybindings";
 import { resolveChangesTotals } from "../GitActionsControl.logic";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -95,7 +96,10 @@ export const ChatHeaderGitControls = memo(function ChatHeaderGitControls({
       {showOpenInPicker ? (
         <div className="hidden @3xl/header-actions:flex">
           <OpenInPicker
-            keybindings={keybindings}
+            openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+              keybindings,
+              "editor.openFavorite",
+            )}
             environmentId={environmentId}
             availableEditors={availableEditors}
             openInCwd={gitCwd}
