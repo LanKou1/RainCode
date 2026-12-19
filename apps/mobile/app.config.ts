@@ -126,6 +126,16 @@ const variant = VARIANT_CONFIG[APP_VARIANT];
 const HOSTED_APP_HOST = "app.t3.codes";
 const iosBundleIdentifier = customBundleIdentifier ?? variant.iosBundleIdentifier;
 
+// RainCode: the thread list's TE-lite type (Archivo, JetBrains Mono) and dot-matrix numerals.
+const RAINCODE_FONTS = [
+  "Doto-Black",
+  "Archivo-Regular",
+  "Archivo-Medium",
+  "Archivo-SemiBold",
+  "JetBrainsMono-Regular",
+  "JetBrainsMono-Medium",
+] as const;
+
 const dmSansFonts = {
   regular: "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf",
   medium: "@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf",
@@ -349,7 +359,7 @@ const config: ExpoConfig = {
             dmSansFonts.regular,
             dmSansFonts.medium,
             dmSansFonts.bold,
-            "./assets/fonts/Doto-Black.ttf",
+            ...RAINCODE_FONTS.map((name) => `./assets/fonts/${name}.ttf`),
             mesloFonts.regular,
             mesloFonts.bold,
           ],
@@ -373,10 +383,10 @@ const config: ExpoConfig = {
                 { path: dmSansFonts.bold, weight: 700 },
               ],
             },
-            {
-              fontFamily: "Doto-Black",
-              fontDefinitions: [{ path: "./assets/fonts/Doto-Black.ttf", weight: 400 }],
-            },
+            ...RAINCODE_FONTS.map((name) => ({
+              fontFamily: name,
+              fontDefinitions: [{ path: `./assets/fonts/${name}.ttf`, weight: 400 }],
+            })),
             {
               // One family for both weights, as on iOS, so fontWeight picks the bold file.
               fontFamily: "MesloLGS-NF-Regular",

@@ -125,7 +125,10 @@ import {
 } from "../threads/thread-list-shelf-anchor";
 import { useThreadListScrollAnchor } from "../threads/thread-list-scroll-anchor";
 import { useThreadListShelfPreferences } from "../threads/use-thread-list-shelf-preferences";
-import type { HomeListFilterMenuEnvironment } from "./home-list-filter-menu";
+import {
+  buildHomeListFilterMenuItems,
+  type HomeListFilterMenuEnvironment,
+} from "./home-list-filter-menu";
 import {
   buildHomeProjectScopes,
   homeProjectIconFallbacksByKey,
@@ -595,8 +598,9 @@ export function HomeScreen(props: HomeScreenProps) {
           const key = scopedProjectKey(thread.environmentId, thread.projectId);
           return {
             key,
+            // A card names its own project, so two checkouts of one repository read apart.
             title:
-              projectTitleByProjectKey.get(key) ?? projectByKey.get(key)?.title ?? thread.projectId,
+              projectByKey.get(key)?.title ?? projectTitleByProjectKey.get(key) ?? thread.projectId,
           };
         },
         expandedQuiet: expandedQuietProjects,
@@ -720,7 +724,9 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const renderListItem = ({ item }: { readonly item: HomeListItem }) => {
     if (item.type === "card-header") {
-      return <ThreadCardHeader title={item.title} threadCount={item.threadCount} />;
+      return (
+        <ThreadCardHeader title={item.title} branch={item.branch} threadCount={item.threadCount} />
+      );
     }
     if (item.type === "card-quiet") {
       return (
@@ -737,7 +743,7 @@ export function HomeScreen(props: HomeScreenProps) {
         <ThreadCardChrome edge={item.cardEnd ? "bottom" : "middle"}>
           {renderItem(
             { item: { ...item.row, showTrailingDivider: false } },
-            { mark: item.mark, star: item.star },
+            { mark: item.mark, star: item.star, projectBranch: item.projectBranch },
           )}
         </ThreadCardChrome>
       );
@@ -747,7 +753,11 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const renderItem = (
     { item }: { readonly item: ThreadListRowItem | ThreadListShelfSpacerItem },
-    card?: { readonly mark: ThreadCardMark; readonly star: boolean },
+    card?: {
+      readonly mark: ThreadCardMark;
+      readonly star: boolean;
+      readonly projectBranch: string | null;
+    },
   ) => {
     if (item.type === "list-shelf-spacer") {
       return <ThreadListShelfSpacer store={shelfAnchor.store} />;
@@ -926,7 +936,9 @@ export function HomeScreen(props: HomeScreenProps) {
         pinningSupported={pinningEnvironmentIds.has(thread.environmentId)}
         autoSettleOptOutSupported={autoSettleOptOutEnvironmentIds.has(thread.environmentId)}
         reorderSupported={card === undefined && item.reorderSupported}
-        {...(card === undefined ? {} : { cardMark: card.mark, star: card.star })}
+        {...(card === undefined
+          ? {}
+          : { cardMark: card.mark, star: card.star, cardProjectBranch: card.projectBranch })}
         canMoveUp={item.canMoveUp}
         canMoveDown={item.canMoveDown}
         onSnoozeThread={handleSnoozeThread}
@@ -1078,24 +1090,30 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const topSpacer = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
 
+  const filterProjects = pickableProjectGroups(
+    sortHomeProjectScopes({
+      scopes: projectScopes,
+      threads: props.threads,
+      pendingTasks: [],
+      projectSortOrder: "updated_at",
+    }),
+  ).map((scope) => ({
+    key: scope.key,
+    label: scope.title,
+  }));
+  const filterProject = filterProjects.find((project) => project.key === props.selectedProjectKey);
+  const filterEnvironment = props.environments.find(
+    (environment) => environment.environmentId === props.selectedEnvironmentId,
+  );
+  const showsFilters = Platform.OS === "ios" && Boolean(workspace);
   const listHeader = (
     <>
       {topSpacer}
-      {Platform.OS === "ios" && workspace ? (
+      {showsFilters && !cardsMode ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
           environments={props.environments}
-          projects={pickableProjectGroups(
-            sortHomeProjectScopes({
-              scopes: projectScopes,
-              threads: props.threads,
-              pendingTasks: [],
-              projectSortOrder: "updated_at",
-            }),
-          ).map((scope) => ({
-            key: scope.key,
-            label: scope.title,
-          }))}
+          projects={filterProjects}
           selectedEnvironmentId={props.selectedEnvironmentId}
           selectedProjectKey={props.selectedProjectKey}
           onEnvironmentChange={props.onEnvironmentChange}
@@ -1108,7 +1126,31 @@ export function HomeScreen(props: HomeScreenProps) {
           }
         />
       ) : null}
-      {cardsMode ? <ThreadCardSummaryDisplay {...threadCardSummary(props.threads, now)} /> : null}
+      {cardsMode ? (
+        <ThreadCardSummaryDisplay
+          {...threadCardSummary(props.threads, now)}
+          // RainCode: cards keep the filter in the display's scope readout instead of pills.
+          scope={
+            showsFilters
+              ? {
+                  label: filterProject?.label ?? filterEnvironment?.label ?? gt`All projects`,
+                  filtered: filterProject !== undefined || filterEnvironment !== undefined,
+                  items: buildHomeListFilterMenuItems(
+                    {
+                      environments: props.environments,
+                      projects: filterProjects,
+                      selectedEnvironmentId: props.selectedEnvironmentId,
+                      selectedProjectKey: props.selectedProjectKey,
+                      onEnvironmentChange: props.onEnvironmentChange,
+                      onProjectChange: props.onProjectChange,
+                    },
+                    m,
+                  ),
+                }
+              : null
+          }
+        />
+      ) : null}
     </>
   );
 

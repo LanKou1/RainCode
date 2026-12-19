@@ -35,6 +35,8 @@ export interface ThreadCardHeaderItem {
   readonly type: "card-header";
   readonly key: string;
   readonly title: string;
+  /** The branch the card's lead thread is on; rows on it leave their branch chip out. */
+  readonly branch: string | null;
   readonly threadCount: number;
 }
 
@@ -45,6 +47,7 @@ export interface ThreadCardThreadItem {
   readonly mark: ThreadCardMark;
   /** The card's top thread when it needs you: drawn raised. */
   readonly star: boolean;
+  readonly projectBranch: string | null;
   readonly cardEnd: boolean;
 }
 
@@ -113,11 +116,13 @@ export function buildThreadCardItems(input: {
   const result: ThreadCardListItem[] = [...pending];
   for (const group of ordered) {
     const expanded = input.expandedQuiet.has(group.key);
+    const branch = (group.active[0]?.row ?? group.quiet[0])?.item.thread.branch ?? null;
     const card: Array<ThreadCardHeaderItem | ThreadCardThreadItem | ThreadCardQuietItem> = [
       {
         type: "card-header",
         key: `card-header:${group.key}`,
         title: group.title,
+        branch,
         threadCount: group.active.length + group.quiet.length,
       },
     ];
@@ -128,6 +133,7 @@ export function buildThreadCardItems(input: {
         row,
         mark,
         star: index === 0 && mark === "needs-you",
+        projectBranch: branch,
         cardEnd: false,
       });
     });
@@ -139,6 +145,7 @@ export function buildThreadCardItems(input: {
           row,
           mark: null,
           star: false,
+          projectBranch: branch,
           cardEnd: false,
         });
       }
@@ -172,6 +179,7 @@ export function threadCardItemsAreEqual(
       return (
         previous.type === "card-header" &&
         previous.title === item.title &&
+        previous.branch === item.branch &&
         previous.threadCount === item.threadCount
       );
     case "card-thread":
@@ -180,6 +188,7 @@ export function threadCardItemsAreEqual(
         previous.row === item.row &&
         previous.mark === item.mark &&
         previous.star === item.star &&
+        previous.projectBranch === item.projectBranch &&
         previous.cardEnd === item.cardEnd
       );
     case "card-quiet":

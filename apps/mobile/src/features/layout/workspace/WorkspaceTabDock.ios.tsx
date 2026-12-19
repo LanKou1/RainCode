@@ -10,6 +10,7 @@ import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 import { useFloatingWorkspaceTabs, useSidebarWorkspaceTabs } from "./useSystemWorkspaceTabBar";
 import { useWorkspaceCompose } from "./useWorkspaceCompose";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
+import { TeTabDock } from "./TeTabDock.ios";
 
 const NativeSidebarTabBar = requireNativeView<
   ViewProps & {
@@ -54,6 +55,23 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
         : layout.usesSplitView
           ? nativeSidebarColumnWidth(layout)
           : windowWidth;
+  const selectedTab = selectedNavigationTab(
+    order,
+    workspace.state.selectedTab,
+    workspace.settingsOpen,
+    hidden,
+  );
+  if (compact && deviceType === "phone") {
+    return (
+      <TeTabDock
+        tabs={tabs}
+        selectedTab={selectedTab}
+        colorScheme={colorScheme === "dark" ? "dark" : "light"}
+        onSelect={selectTab}
+        compose={compose && onCompose ? { label: compose.label, onPress: onCompose } : null}
+      />
+    );
+  }
   // UIKit loses accessible names when updating nil-titled items in place.
   const tabBarKey = tabs.join(":");
   return (
@@ -70,12 +88,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
       <NativeSidebarTabBar
         key={tabBarKey}
         tabs={tabs}
-        selectedTab={selectedNavigationTab(
-          order,
-          workspace.state.selectedTab,
-          workspace.settingsOpen,
-          hidden,
-        )}
+        selectedTab={selectedTab}
         selectedColor={colors["--color-primary"]}
         appearance={colorScheme}
         showsCompose={onCompose !== undefined}

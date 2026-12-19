@@ -99,6 +99,7 @@ import {
 } from "../../components/ProviderIcon";
 import { useNowAfter } from "../../lib/clock";
 import { cn } from "../../lib/cn";
+import { TE_FONT_FAMILIES } from "../../lib/fontFamilies";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
@@ -255,7 +256,9 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListStatus, StatusLabel>> = {
 };
 // RainCode: the one quiet mark a row in a project card carries.
 const CARD_MARK_WIDTH = 12;
-const CARD_ROW_CONTENT_CLASS_NAME = "px-3.5 py-2";
+const CARD_ROW_CONTENT_CLASS_NAME = "px-4 py-2.5";
+const CARD_STAR_CONTENT_CLASS_NAME = "px-3.5 py-1";
+const CARD_TIME_STYLE = { fontFamily: TE_FONT_FAMILIES.monoRegular, fontSize: 11 } as const;
 function ThreadCardMarkView(props: { readonly mark: ThreadCardMark; readonly lineHeight: number }) {
   return (
     <View
@@ -1401,6 +1404,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   /** Set when the row sits in a project card; null draws no mark. */
   readonly cardMark?: ThreadCardMark;
   readonly star?: boolean;
+  /** The card's branch; a row on it leaves its own branch chip out. */
+  readonly cardProjectBranch?: string | null;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const metrics = useThreadRowMetrics();
@@ -2379,7 +2384,26 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
 
   // RainCode: a row in a project card: mark, one-line title, a quiet status, a short meta line.
   const cardBranch =
-    thread.branch && thread.branch !== "main" && thread.branch !== "master" ? thread.branch : null;
+    thread.branch &&
+    thread.branch !== props.cardProjectBranch &&
+    thread.branch !== "main" &&
+    thread.branch !== "master"
+      ? thread.branch
+      : null;
+  const cardTextInset = props.star ? 0 : CARD_MARK_WIDTH + 10;
+  // A card shows who's working a thread by the provider's own logo, not its name.
+  const cardLogo =
+    inCard && providerInstance ? (
+      <ProviderInstanceIcon
+        iconUrl={providerIconUrl}
+        provider={providerInstance.driverKind}
+        size={14}
+        displayName={providerInstance.displayName}
+        accentColor={providerInstance.accentColor}
+        showBadge={providerInstance.showBadge}
+        surfaceColor={rowAppearance.providerIconSurfaceColor}
+      />
+    ) : null;
   const cardError = showsError ? (thread.runtime?.lastError ?? null) : null;
   const cardPrBadge = pr ? (
     <Pressable
@@ -2418,23 +2442,27 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       </Text>
     </Pressable>
   ) : null;
-  const cardMetaVisible =
-    cardError !== null || cardBranch !== null || providerNameLabel !== null || cardPrBadge !== null;
+  const cardMetaVisible = cardError !== null || cardBranch !== null || cardPrBadge !== null;
   const projectCardContent = inCard ? (
     <>
-      <View className="flex-row items-start gap-2">
-        <ThreadCardMarkView mark={props.cardMark ?? null} lineHeight={metrics.titleLineHeight} />
+      <View className="flex-row items-start gap-2.5">
+        {props.star ? null : (
+          <ThreadCardMarkView mark={props.cardMark ?? null} lineHeight={metrics.titleLineHeight} />
+        )}
         <Text
           className={cn(
             "flex-1",
-            props.star ? "text-base font-t3-bold" : "text-[15px] leading-5",
-            !props.star && !recede && "font-t3-medium",
             selected
               ? selectedThreadRowColors.foregroundClassName
               : rowAppearance.foregroundClassName,
             isRegeneratingTitle && "opacity-55",
           )}
           numberOfLines={1}
+          style={
+            props.star
+              ? { fontFamily: TE_FONT_FAMILIES.semibold, fontSize: 16, lineHeight: 21 }
+              : { fontFamily: TE_FONT_FAMILIES.medium, fontSize: 15, lineHeight: 20 }
+          }
         >
           {thread.title}
         </Text>
@@ -2443,6 +2471,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           style={{ minHeight: metrics.titleLineHeight }}
         >
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
+          {cardLogo}
           {pinnedRow ? (
             <SymbolView
               name="pin"
@@ -2453,8 +2482,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           ) : null}
           {statusLabel && !showsWoke && !pendingSync ? (
             <Text
+              style={CARD_TIME_STYLE}
               className={cn(
-                "text-xs font-t3-medium",
                 props.cardMark === "needs-you" || status === "working"
                   ? "text-primary-text"
                   : props.cardMark === "failed"
@@ -2477,7 +2506,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             </Text>
           ) : (
             (statusNode ?? (
-              <Text className={cn("text-xs tabular-nums", rowItemContent.tone.time)}>
+              <Text
+                style={CARD_TIME_STYLE}
+                className={selected ? rowItemContent.tone.time : "text-foreground-muted"}
+              >
                 {timeLabel}
               </Text>
             ))
@@ -2485,7 +2517,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         </View>
       </View>
       {props.searchMatch ? (
-        <View className="mt-1" style={{ paddingLeft: CARD_MARK_WIDTH + 8 }}>
+        <View className="mt-1" style={{ paddingLeft: cardTextInset }}>
           <ThreadSearchMatchExcerpt
             sidebar={sidebarPane}
             match={props.searchMatch}
@@ -2495,10 +2527,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         </View>
       ) : null}
       {cardMetaVisible ? (
-        <View
-          className="mt-1 flex-row items-center gap-2"
-          style={{ paddingLeft: CARD_MARK_WIDTH + 8 }}
-        >
+        <View className="mt-1 flex-row items-center gap-2" style={{ paddingLeft: cardTextInset }}>
           {cardError !== null ? (
             <Text
               className={cn(
@@ -2513,15 +2542,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             <>
               {cardBranch ? (
                 <View className="shrink rounded-[5px] border border-border px-1.5">
-                  <Text className="text-2xs text-foreground-muted" numberOfLines={1}>
+                  <Text
+                    className="text-foreground-muted"
+                    numberOfLines={1}
+                    style={{ fontFamily: TE_FONT_FAMILIES.regular, fontSize: 12, lineHeight: 18 }}
+                  >
                     {cardBranch}
                   </Text>
                 </View>
-              ) : null}
-              {providerNameLabel ? (
-                <Text className="shrink text-2xs text-foreground-muted" numberOfLines={1}>
-                  {providerNameLabel}
-                </Text>
               ) : null}
               <View className="flex-1" />
             </>
@@ -2541,10 +2569,16 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     projectCardContent === null ? (
       listCardContent
     ) : props.star ? (
-      <View className="rounded-xl bg-subtle-strong px-3 py-2.5">
-        <Text className="mb-1.5 text-3xs font-t3-bold uppercase tracking-wider text-primary-text">
-          {starLabel}
-        </Text>
+      <View className="rounded-xl bg-subtle-strong p-3">
+        <View className="mb-1.5 flex-row items-center gap-1.5">
+          <View className="size-1.5 rounded-full bg-primary" />
+          <Text
+            className="uppercase text-primary-text"
+            style={{ fontFamily: TE_FONT_FAMILIES.monoMedium, fontSize: 10, letterSpacing: 0.8 }}
+          >
+            {starLabel}
+          </Text>
+        </View>
         {projectCardContent}
       </View>
     ) : (
@@ -2688,7 +2722,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ) : (
           <View>
             <View
-              className={inCard ? CARD_ROW_CONTENT_CLASS_NAME : THREAD_LIST_ROW_CONTENT_CLASS_NAME}
+              className={
+                inCard
+                  ? props.star
+                    ? CARD_STAR_CONTENT_CLASS_NAME
+                    : CARD_ROW_CONTENT_CLASS_NAME
+                  : THREAD_LIST_ROW_CONTENT_CLASS_NAME
+              }
             >
               {selectableCardContent}
             </View>
@@ -2750,6 +2790,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           ) : (
             <>
               {selectionCheckbox}
+              {inCard ? <View style={{ width: CARD_MARK_WIDTH }} /> : null}
               {!inFolder && !inCard && props.project ? (
                 <View className={selected && snoozedRow ? undefined : "opacity-40"}>
                   <ProjectFavicon
@@ -2768,16 +2809,21 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           <View className="min-w-0 flex-1">
             <Text
               className={cn(
-                "text-base",
+                !inCard && "text-base",
                 inFolder && !recede && "font-t3-medium",
-                inFolder || selected ? titleColor : rowAppearance.mutedForegroundClassName,
+                inFolder || selected
+                  ? titleColor
+                  : inCard
+                    ? "text-foreground-muted"
+                    : rowAppearance.mutedForegroundClassName,
                 (isRegeneratingTitle || (inFolder && fadeCard)) && "opacity-55",
               )}
               numberOfLines={1}
+              style={inCard ? { fontFamily: TE_FONT_FAMILIES.regular, fontSize: 14 } : undefined}
             >
               {thread.title}
             </Text>
-            {!inFolder && providerNameLabel ? (
+            {!inFolder && !inCard && providerNameLabel ? (
               <Text
                 className={cn(
                   "text-xs",
@@ -2824,6 +2870,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             ? threadRowItemNode({ id: "issues", form: null, key: "issues" }, rowItemContent, m)
             : null}
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
+          {cardLogo}
           {inFolder && statusNode ? (
             fadeCard ? (
               <View className="opacity-55">{statusNode}</View>
@@ -2856,11 +2903,16 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           ) : (
             <Text
               className={cn(
-                inFolder ? "text-xs tabular-nums" : "font-mono text-sm tabular-nums",
+                inCard
+                  ? undefined
+                  : inFolder
+                    ? "text-xs tabular-nums"
+                    : "font-mono text-sm tabular-nums",
                 selected
                   ? selectedThreadRowColors.mutedForegroundClassName
                   : rowAppearance.tertiaryForegroundClassName,
               )}
+              style={inCard ? CARD_TIME_STYLE : undefined}
             >
               {timeLabel}
             </Text>

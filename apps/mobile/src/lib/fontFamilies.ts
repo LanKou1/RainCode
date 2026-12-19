@@ -62,5 +62,13 @@ export function resolveFontFamilyVariables(
   };
 }
 
-// RainCode: the dot-matrix numerals on the thread list's display. Bundled in app.config.ts.
+// RainCode: the dot-matrix numerals on the thread list's display, and the TE-lite type of its
+// cards, dock and Log screen. Bundled in app.config.ts.
 export const DOT_FONT_FAMILY = "Doto-Black";
+export const TE_FONT_FAMILIES = {
+  regular: "Archivo-Regular",
+  medium: "Archivo-Medium",
+  semibold: "Archivo-SemiBold",
+  monoRegular: "JetBrainsMono-Regular",
+  monoMedium: "JetBrainsMono-Medium",
+} as const;

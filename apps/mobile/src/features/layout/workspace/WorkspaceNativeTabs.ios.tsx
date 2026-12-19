@@ -15,6 +15,8 @@ import {
   type SetStateAction,
 } from "react";
 import { View, type NativeSyntheticEvent } from "react-native";
+import Animated from "react-native-reanimated";
+import { useReduceMotionEnabled } from "../../../lib/appState";
 import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
@@ -50,9 +52,12 @@ function RetainedWorkspaceTab(props: {
   readonly prewarm: boolean;
   readonly setMountedSlots: Dispatch<SetStateAction<ReadonlySet<string>>>;
   readonly setPrewarmRequests: Dispatch<SetStateAction<ReadonlyMap<string, number>>>;
+  /** RainCode: the phone fades a page in when its tab is picked, so switching doesn't snap. */
+  readonly fadeIn: boolean;
   readonly children: (workspace: SlotWorkspace, headerOnly: boolean) => ReactNode;
 }) {
   const workspace = useWorkspaceTabs()!;
+  const reduceMotion = useReduceMotionEnabled();
   // Whether this slot is the visible one, read by cleanups after the switch has committed.
   const activeRef = useRef(props.active);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed active flag to a ref that header cleanups read after the tab switch commits
@@ -144,7 +149,24 @@ function RetainedWorkspaceTab(props: {
   return content ? (
     <NativeWorkspaceTabActivityContext value={activity}>
       <WorkspaceSlotOptionsContext value={slotOptions}>
-        <WorkspaceTabsContext value={content.workspace}>{body}</WorkspaceTabsContext>
+        <WorkspaceTabsContext value={content.workspace}>
+          {props.fadeIn ? (
+            // A hidden slot settles at 0, so it rises from the canvas each time it's shown.
+            <Animated.View
+              style={{
+                flex: 1,
+                opacity: props.active ? 1 : 0,
+                transitionProperty: "opacity",
+                transitionDuration: props.active && !reduceMotion ? 180 : 0,
+                transitionTimingFunction: "ease-out",
+              }}
+            >
+              {body}
+            </Animated.View>
+          ) : (
+            body
+          )}
+        </WorkspaceTabsContext>
       </WorkspaceSlotOptionsContext>
     </NativeWorkspaceTabActivityContext>
   ) : null;
@@ -279,6 +301,7 @@ export function WorkspaceNativeTabs(props: {
                   prewarm={prewarm}
                   setMountedSlots={setMountedSlots}
                   setPrewarmRequests={setPrewarmRequests}
+                  fadeIn={deviceType === "phone"}
                   active={settings ? selectedSlot === -1 : selectedSlot === index}
                 >
                   {props.children}
