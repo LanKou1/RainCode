@@ -2081,8 +2081,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   ) : (
                     <span
                       data-rc-time={inFolder || undefined}
-                      className={inFolder ? undefined : "text-xs"}
+                      className={inFolder ? "inline-flex items-center gap-1.5" : "text-xs"}
                     >
+                      {inFolder ? (
+                        <span aria-hidden data-rc-agent className="pointer-events-none inline-flex">
+                          {providerIcon}
+                        </span>
+                      ) : null}
                       <RelativeTimeLabel
                         timestamp={
                           variantAction === "unsettle"

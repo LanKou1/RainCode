@@ -1261,6 +1261,15 @@
   font-weight: 300;
   color: color-mix(in srgb, var(--sidebar-muted-foreground) 80%, transparent);
 }
+/* The provider's own logo beside the time, in its colour but a step under full strength. */
+[data-rc-agent] {
+  color: var(--sidebar-foreground);
+}
+[data-rc-agent] :is(svg, img) {
+  width: 13px;
+  height: 13px;
+  opacity: 0.8;
+}
 /* The Settled and Snoozed shelves share the open thread's faint tint. */
 [data-testid="sidebar-row-slim"][aria-current] {
   background: color-mix(in srgb, var(--sidebar-foreground) 5%, transparent);

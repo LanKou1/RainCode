@@ -173,7 +173,12 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           />
         ) : null}
         {dot ? <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span> : null}
-        <span aria-hidden data-rc-pips>
+        {/* The dots give their place to New thread and the chevron; on touch, where those always show, they sit beside them. */}
+        <span
+          aria-hidden
+          data-rc-pips
+          className="group-hover/project-folder:invisible group-has-[[data-sidebar-action-for]:focus]/project-folder:invisible pointer-coarse:visible! pointer-coarse:me-6"
+        >
           {pips.map((pip) => (
             <span key={pip.key} data-rc-pip={pip.mark} />
           ))}
