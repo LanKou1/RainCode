@@ -7,7 +7,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { useNowMinuteMs } from "../../lib/clock";
 import { cn } from "../../lib/cn";
 import { DOT_FONT_FAMILY, TE_FONT_FAMILIES } from "../../lib/fontFamilies";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { RainField } from "./RainField";
 
 // RainCode: the live layout's raised key, the running session large with rain down its side, or the
@@ -78,7 +78,7 @@ function LiveRain(props: { readonly surface: ColorValue; readonly color: ColorVa
 /** Ticks by the minute on its own: a finished row's time label is blank until it is seen. */
 export function TimeSince(props: { readonly at: string }) {
   const messages = useMessages();
-  return relativeTime(props.at, useNowMinuteMs(), messages);
+  return formatCompactRelativeTime(props.at, messages, useNowMinuteMs());
 }
 
 export function ThreadLiveKey(props: {

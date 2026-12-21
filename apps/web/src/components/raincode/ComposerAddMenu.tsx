@@ -1,5 +1,5 @@
-import { FolderIcon, FolderOpenIcon, PaperclipIcon, PlusIcon } from "lucide-react";
-import { useGT } from "gt-react";
+import { FolderIcon, FolderOpenIcon, KeyRoundIcon, PaperclipIcon, PlusIcon } from "lucide-react";
+import { T, useGT } from "gt-react";
 
 import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 
@@ -8,6 +8,8 @@ export function ComposerAddMenu(props: {
   readonly onAttachFiles: () => void;
   /** Present when a local folder can be attached as context. */
   readonly onAttachFolder?: (() => void) | undefined;
+  /** Present when the environment can keep a key out of chat. */
+  readonly onAddSecret?: (() => void) | undefined;
   readonly onOpenFolder: () => void;
 }) {
   const gt = useGT();
@@ -35,6 +37,14 @@ export function ComposerAddMenu(props: {
           <MenuItem onClick={props.onAttachFolder}>
             <FolderIcon aria-hidden />
             {gt`Attach a folder`}
+          </MenuItem>
+        ) : null}
+        {props.onAddSecret ? (
+          <MenuItem onClick={props.onAddSecret}>
+            <KeyRoundIcon aria-hidden />
+            <T context="attach menu item, opens a dialog to add an API key or password to the message">
+              Secret…
+            </T>
           </MenuItem>
         ) : null}
         <MenuItem onClick={props.onOpenFolder}>
