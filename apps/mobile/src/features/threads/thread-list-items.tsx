@@ -105,6 +105,7 @@ import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { flattenThemeColor, themeColorWithAlpha } from "../../lib/mobileTheme";
 import { useControlTheme } from "../../components/ui/useControlTheme";
+import { formatModelSlugName } from "@t3tools/shared/model";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import {
   pendingDraftBranchNeedsRefs,
@@ -155,6 +156,8 @@ import {
 } from "./threadList";
 import { QueuedMessageIcon } from "./queued-message-icon";
 import { shouldFadeThreadRow } from "./thread-row-emphasis";
+import { ThreadDrizzle } from "./ThreadDrizzle";
+import { LIVE_KEY_TIMER_STYLE, ThreadLiveKey, type ThreadLiveKeyDetail } from "./ThreadLiveKey";
 import type { ThreadCardMark } from "./threadListCards";
 import { ThreadSearchMatchExcerpt } from "./thread-search-match";
 import {
@@ -259,7 +262,10 @@ const CARD_MARK_WIDTH = 12;
 const CARD_ROW_CONTENT_CLASS_NAME = "px-4 py-2.5";
 const CARD_STAR_CONTENT_CLASS_NAME = "px-3.5 py-1";
 const CARD_TIME_STYLE = { fontFamily: TE_FONT_FAMILIES.monoRegular, fontSize: 11 } as const;
-function ThreadCardMarkView(props: { readonly mark: ThreadCardMark; readonly lineHeight: number }) {
+export function ThreadCardMarkView(props: {
+  readonly mark: ThreadCardMark;
+  readonly lineHeight: number;
+}) {
   return (
     <View
       className="items-center justify-center"
@@ -268,10 +274,7 @@ function ThreadCardMarkView(props: { readonly mark: ThreadCardMark; readonly lin
       {props.mark === "needs-you" ? (
         <View className="size-2 rounded-full bg-primary" />
       ) : props.mark === "working" ? (
-        <View
-          className="h-[13px] w-[3px] rounded-sm bg-primary"
-          style={{ transform: [{ rotate: "25deg" }] }}
-        />
+        <ThreadDrizzle />
       ) : props.mark === "failed" ? (
         <View className="size-2 rounded-full bg-danger-foreground" />
       ) : props.mark === "done" ? (
@@ -306,6 +309,7 @@ function ThreadListDuration(props: {
   readonly environmentId: EnvironmentId;
   readonly startedAt: string | null;
   readonly leadingSpace: boolean;
+  readonly style?: ComponentProps<typeof RNText>["style"];
 }) {
   const messages = useMessages();
   const startedAtMs = Date.parse(props.startedAt ?? "");
@@ -317,7 +321,7 @@ function ThreadListDuration(props: {
   return (
     <>
       {props.leadingSpace ? " " : null}
-      <RNText style={TABULAR_DURATION_STYLE}>
+      <RNText style={props.style ?? TABULAR_DURATION_STYLE}>
         {formatWorkingDurationLabel(shownMs, messages)}
       </RNText>
     </>
@@ -1404,6 +1408,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   /** Set when the row sits in a project card; null draws no mark. */
   readonly cardMark?: ThreadCardMark;
   readonly star?: boolean;
+  /** Set when the row is the live layout's raised key: the project it names. */
+  readonly liveProjectTitle?: string;
   /** The card's branch; a row on it leaves its own branch chip out. */
   readonly cardProjectBranch?: string | null;
 }) {
@@ -1474,12 +1480,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const grouped = props.outline !== undefined;
   const inCard = props.cardMark !== undefined;
   const baseAppearance = getThreadListRowAppearance(theme, sidebarPane, selected);
+  const isLiveKey = props.liveProjectTitle !== undefined;
+  const cardSurface = isLiveKey ? theme["--color-subtle-strong"] : theme["--color-card"];
   const rowAppearance = inCard
     ? {
         ...baseAppearance,
-        className: "bg-card",
-        swipeBackgroundColor: theme["--color-card"],
-        providerIconSurfaceColor: theme["--color-card"],
+        className: isLiveKey ? "bg-subtle-strong" : "bg-card",
+        swipeBackgroundColor: cardSurface,
+        providerIconSurfaceColor: cardSurface,
       }
     : baseAppearance;
 
@@ -2565,9 +2573,44 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       : status === "input"
         ? gt`Waiting for you`
         : gt`Guest request`;
+  const liveDetail: ThreadLiveKeyDetail =
+    cardError !== null
+      ? { kind: "error", text: cardError, limited: status === "limited" }
+      : thread.goal?.status === "active"
+        ? { kind: "goal", text: thread.goal.objective }
+        : {
+            kind: "facts",
+            model: formatModelSlugName(thread.modelSelection.model),
+            branch: thread.branch,
+            subagents: thread.runningSubagentCount ?? 0,
+          };
   const cardContent =
     projectCardContent === null ? (
       listCardContent
+    ) : props.liveProjectTitle !== undefined ? (
+      <ThreadLiveKey
+        projectTitle={props.liveProjectTitle}
+        title={thread.title}
+        detail={liveDetail}
+        logo={cardLogo}
+        surfaceColor={cardSurface}
+        rainColor={theme["--color-primary-text"]}
+        running={props.cardMark === "working"}
+        ranAt={thread.latestRun?.completedAt ?? thread.updatedAt}
+        caption={props.cardMark === "working" ? null : (statusLabel?.label ?? gt`Last session`)}
+        timer={
+          status === "working" && resolveThreadWorkingStartedAt(thread) !== null ? (
+            <ThreadListDuration
+              environmentId={thread.environmentId}
+              startedAt={resolveThreadWorkingStartedAt(thread)}
+              leadingSpace={false}
+              style={LIVE_KEY_TIMER_STYLE}
+            />
+          ) : props.cardMark === "working" ? (
+            (statusLabel?.label ?? null)
+          ) : null
+        }
+      />
     ) : props.star ? (
       <View className="rounded-xl bg-subtle-strong p-3">
         <View className="mb-1.5 flex-row items-center gap-1.5">
@@ -2585,11 +2628,17 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       projectCardContent
     );
 
+  // RainCode: in a project card only rows with no mark step back; live ones stay bright.
+  const cardRecedes = recede && !props.cardMark && !isLiveKey;
   // Keep one View around ThreadRowLines so sync/busy opacity changes do not remount its subtree mid-tap.
   const dimmedCardContent = (
     <View
       style={
-        (inCard ? recede : fadeCard) ? FADED_CARD_STYLE : syncDimmed ? SYNC_DIMMED_STYLE : undefined
+        (inCard ? cardRecedes : fadeCard)
+          ? FADED_CARD_STYLE
+          : syncDimmed
+            ? SYNC_DIMMED_STYLE
+            : undefined
       }
     >
       {cardContent}
@@ -2676,7 +2725,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     },
   });
   const rowContent = (close: () => void) =>
-    variant === "card" || props.outline ? (
+    variant === "card" || props.outline || isLiveKey ? (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
         interactionClassName={rowAppearance.interactionClassName}
@@ -2724,9 +2773,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             <View
               className={
                 inCard
-                  ? props.star
-                    ? CARD_STAR_CONTENT_CLASS_NAME
-                    : CARD_ROW_CONTENT_CLASS_NAME
+                  ? isLiveKey
+                    ? undefined
+                    : props.star
+                      ? CARD_STAR_CONTENT_CLASS_NAME
+                      : CARD_ROW_CONTENT_CLASS_NAME
                   : THREAD_LIST_ROW_CONTENT_CLASS_NAME
               }
             >

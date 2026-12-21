@@ -467,17 +467,7 @@ const config: ExpoConfig = {
           image: variant.assets.splashIconDark,
           backgroundColor: "#0b0b0d",
         },
-        // The welcome animation starts from this exact frame (WelcomeIntro). The legacy
-        // full-screen mode is the only way to fit it to the screen width.
-        ios: {
-          image: "./assets/splash/welcome-light.png",
-          resizeMode: "contain",
-          enableFullScreenImage_legacy: true,
-          dark: {
-            image: "./assets/splash/welcome-dark.png",
-            backgroundColor: "#000000",
-          },
-        },
+        // RainCode: no iOS override; upstream's is a full-screen T3 picture.
       },
     ],
     [

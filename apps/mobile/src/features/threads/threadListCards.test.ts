@@ -6,7 +6,14 @@ import { buildThreadCardItems } from "./threadListCards";
 import { buildThreadListRowItems } from "./threadList";
 
 function rows(
-  threads: ReadonlyArray<{ id: string; project: string; slim?: boolean; approval?: boolean }>,
+  threads: ReadonlyArray<{
+    id: string;
+    project: string;
+    slim?: boolean;
+    approval?: boolean;
+    running?: boolean;
+    finishedAt?: string;
+  }>,
 ) {
   return buildThreadListRowItems({
     pendingTasks: [],
@@ -16,6 +23,8 @@ function rows(
         projectId: ProjectId.make(thread.project),
         title: thread.id,
         hasPendingApprovals: thread.approval === true,
+        remoteWorking: thread.running === true,
+        ...(thread.finishedAt ? { updatedAt: thread.finishedAt } : {}),
       }),
       variant: thread.slim ? "slim" : "card",
       snoozed: false,
@@ -25,6 +34,8 @@ function rows(
     })),
   });
 }
+
+const classic = { layout: "classic", openTiles: new Set<string>() } as const;
 
 const projectOf = (thread: { readonly projectId: string }) => ({
   key: thread.projectId,
@@ -38,7 +49,7 @@ it("puts the project that needs you first, raises that thread and folds quiet ro
     { id: "b1", project: "beta" },
     { id: "b2", project: "beta", approval: true },
   ]);
-  const cards = buildThreadCardItems({ items, projectOf, expandedQuiet: new Set() });
+  const cards = buildThreadCardItems({ items, projectOf, expandedQuiet: new Set(), ...classic });
 
   expect(
     cards.map((item) => (item.type === "card-thread" ? item.row.item.thread.id : item.type)),
@@ -55,10 +66,86 @@ it("lists a project's quiet rows above its toggle once expanded", () => {
     { id: "a1", project: "alpha" },
     { id: "a2", project: "alpha", slim: true },
   ]);
-  const cards = buildThreadCardItems({ items, projectOf, expandedQuiet: new Set(["alpha"]) });
+  const cards = buildThreadCardItems({
+    items,
+    projectOf,
+    expandedQuiet: new Set(["alpha"]),
+    ...classic,
+  });
 
   expect(
     cards.map((item) => (item.type === "card-thread" ? item.row.item.thread.id : item.type)),
   ).toEqual(["card-header", "a1", "a2", "card-quiet"]);
   expect(cards.at(-1)).toMatchObject({ type: "card-quiet", expanded: true, count: 1 });
+});
+
+it("moves one running thread onto the live key and drops a project it empties", () => {
+  const items = rows([
+    { id: "a1", project: "alpha", running: true },
+    { id: "b1", project: "beta", running: true },
+    { id: "b2", project: "beta" },
+  ]);
+  const cards = buildThreadCardItems({
+    items,
+    projectOf,
+    expandedQuiet: new Set(),
+    layout: "live",
+    openTiles: new Set(),
+  });
+
+  expect(
+    cards.map((item) =>
+      item.type === "card-thread" || item.type === "card-live"
+        ? `${item.type}:${item.row.item.thread.id}`
+        : item.type,
+    ),
+  ).toEqual(["card-live:a1", "card-header", "card-thread:b1", "card-thread:b2"]);
+});
+
+it("rests the live key on the latest session, settled or not, while nothing runs", () => {
+  const items = rows([
+    { id: "a1", project: "alpha", approval: true, finishedAt: "2026-12-21T09:00:00Z" },
+    { id: "a2", project: "alpha", finishedAt: "2026-12-21T06:00:00Z" },
+    { id: "b1", project: "beta", slim: true, finishedAt: "2026-12-21T08:00:00Z" },
+  ]);
+  const cards = buildThreadCardItems({
+    items,
+    projectOf,
+    expandedQuiet: new Set(),
+    layout: "live",
+    openTiles: new Set(),
+  });
+
+  expect(cards.map((item) => item.type)).toEqual([
+    "card-live",
+    "card-header",
+    "card-thread",
+    "card-thread",
+  ]);
+  expect(cards[0]).toMatchObject({ mark: null, projectTitle: "beta" });
+});
+
+it("keeps the lead project whole, tiles the rest beside today and opens a tapped one", () => {
+  const items = rows([
+    { id: "a1", project: "alpha" },
+    { id: "b1", project: "beta", running: true },
+    { id: "c1", project: "gamma" },
+  ]);
+  const shape = (openTiles: ReadonlySet<string>) =>
+    buildThreadCardItems({
+      items,
+      projectOf,
+      expandedQuiet: new Set(),
+      layout: "tiles",
+      openTiles,
+    }).flatMap((item) =>
+      item.type === "card-header"
+        ? [`card:${item.title}`]
+        : item.type === "card-tiles"
+          ? [item.tiles.map((tile) => (tile.kind === "today" ? "today" : tile.title)).join("+")]
+          : [],
+    );
+
+  expect(shape(new Set())).toEqual(["card:beta", "alpha+gamma", "today"]);
+  expect(shape(new Set(["alpha"]))).toEqual(["card:beta", "card:alpha", "gamma+today"]);
 });

@@ -78,7 +78,11 @@ import {
   ThreadCardHeader,
   ThreadCardQuietToggle,
   ThreadCardSummaryDisplay,
+  ThreadCardTally,
 } from "../threads/thread-list-cards";
+import { homeLayoutAtom } from "../../state/preferences";
+import { RainWindow } from "../threads/RainWindow";
+import { ThreadCardTileRow } from "../threads/ThreadCardTiles";
 import {
   buildThreadCardItems,
   threadCardItemsAreEqual,
@@ -217,7 +221,11 @@ type HomeListItem = ThreadListRowItem | ThreadListShelfSpacerItem | ThreadCardLi
 const isCardItem = (
   item: HomeListItem,
 ): item is Exclude<ThreadCardListItem, { readonly type: "list-pending" }> =>
-  item.type === "card-header" || item.type === "card-thread" || item.type === "card-quiet";
+  item.type === "card-header" ||
+  item.type === "card-thread" ||
+  item.type === "card-quiet" ||
+  item.type === "card-live" ||
+  item.type === "card-tiles";
 // Rows away from the viewport skip their swipe actions (see
 // swipe-row-activation), so render further ahead: a fast fling then reaches
 // rows that are already built instead of rows still being rebuilt.
@@ -538,6 +546,15 @@ export function HomeScreen(props: HomeScreenProps) {
       if (!next.delete(projectKey)) next.add(projectKey);
       return next;
     });
+  const homeLayout = useAtomValue(homeLayoutAtom) ?? "classic";
+  const [openTileProjects, setOpenTileProjects] = useState<ReadonlySet<string>>(() => new Set());
+  const setTileOpen = (projectKey: string, open: boolean) =>
+    setOpenTileProjects((previous) => {
+      const next = new Set(previous);
+      if (open) next.add(projectKey);
+      else next.delete(projectKey);
+      return next;
+    });
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {
     providersByEnvironmentId,
@@ -604,6 +621,8 @@ export function HomeScreen(props: HomeScreenProps) {
           };
         },
         expandedQuiet: expandedQuietProjects,
+        layout: homeLayout,
+        openTiles: openTileProjects,
       })
     : null;
   // Called as `props.onSelectThread(...)`, the compiler would cache this handler on the whole
@@ -722,10 +741,52 @@ export function HomeScreen(props: HomeScreenProps) {
     return false;
   };
 
+  const { needYou, working, doneToday } = threadCardSummary(props.threads, now);
+  const summary = useMemo(() => ({ needYou, working, doneToday }), [needYou, working, doneToday]);
   const renderListItem = ({ item }: { readonly item: HomeListItem }) => {
     if (item.type === "card-header") {
+      const { foldProjectKey } = item;
       return (
-        <ThreadCardHeader title={item.title} branch={item.branch} threadCount={item.threadCount} />
+        <ThreadCardHeader
+          title={item.title}
+          branch={item.branch}
+          threadCount={item.threadCount}
+          gauge={item.gauge}
+          large={item.large}
+          onFold={foldProjectKey === null ? null : () => setTileOpen(foldProjectKey, false)}
+        />
+      );
+    }
+    if (item.type === "card-tiles") {
+      return (
+        <ThreadCardTileRow
+          tiles={item.tiles}
+          doneToday={summary.doneToday}
+          resolveProvider={resolveProviderInstance}
+          onOpenProject={(projectKey) => setTileOpen(projectKey, true)}
+          onSelectThread={selectThread}
+        />
+      );
+    }
+    if (item.type === "card-live") {
+      return (
+        // The lip under the key is drawn outside the clip.
+        <View
+          className="mx-3 mb-3.5 rounded-[20px] bg-subtle-strong"
+          style={{ borderCurve: "continuous", boxShadow: "0 3px 0 rgba(0, 0, 0, 0.45)" }}
+        >
+          <View className="overflow-hidden rounded-[20px]" style={{ borderCurve: "continuous" }}>
+            {renderItem(
+              { item: { ...item.row, showTrailingDivider: false } },
+              {
+                mark: item.mark,
+                star: false,
+                projectBranch: null,
+                liveProjectTitle: item.projectTitle,
+              },
+            )}
+          </View>
+        </View>
       );
     }
     if (item.type === "card-quiet") {
@@ -757,6 +818,7 @@ export function HomeScreen(props: HomeScreenProps) {
       readonly mark: ThreadCardMark;
       readonly star: boolean;
       readonly projectBranch: string | null;
+      readonly liveProjectTitle?: string;
     },
   ) => {
     if (item.type === "list-shelf-spacer") {
@@ -938,7 +1000,12 @@ export function HomeScreen(props: HomeScreenProps) {
         reorderSupported={card === undefined && item.reorderSupported}
         {...(card === undefined
           ? {}
-          : { cardMark: card.mark, star: card.star, cardProjectBranch: card.projectBranch })}
+          : {
+              cardMark: card.mark,
+              star: card.star,
+              cardProjectBranch: card.projectBranch,
+              liveProjectTitle: card.liveProjectTitle,
+            })}
         canMoveUp={item.canMoveUp}
         canMoveDown={item.canMoveDown}
         onSnoozeThread={handleSnoozeThread}
@@ -985,6 +1052,7 @@ export function HomeScreen(props: HomeScreenProps) {
     rowLayout,
     expandedQuietProjects,
     threadSwipes,
+    summary,
   };
 
   // A hidden list gets no layout, so it never reports its rows as laid out.
@@ -1106,6 +1174,24 @@ export function HomeScreen(props: HomeScreenProps) {
     (environment) => environment.environmentId === props.selectedEnvironmentId,
   );
   const showsFilters = Platform.OS === "ios" && Boolean(workspace);
+  // RainCode: cards keep the filter in the display's scope readout instead of pills.
+  const cardScope = showsFilters
+    ? {
+        label: filterProject?.label ?? filterEnvironment?.label ?? gt`All projects`,
+        filtered: filterProject !== undefined || filterEnvironment !== undefined,
+        items: buildHomeListFilterMenuItems(
+          {
+            environments: props.environments,
+            projects: filterProjects,
+            selectedEnvironmentId: props.selectedEnvironmentId,
+            selectedProjectKey: props.selectedProjectKey,
+            onEnvironmentChange: props.onEnvironmentChange,
+            onProjectChange: props.onProjectChange,
+          },
+          m,
+        ),
+      }
+    : null;
   const listHeader = (
     <>
       {topSpacer}
@@ -1126,31 +1212,14 @@ export function HomeScreen(props: HomeScreenProps) {
           }
         />
       ) : null}
-      {cardsMode ? (
-        <ThreadCardSummaryDisplay
-          {...threadCardSummary(props.threads, now)}
-          // RainCode: cards keep the filter in the display's scope readout instead of pills.
-          scope={
-            showsFilters
-              ? {
-                  label: filterProject?.label ?? filterEnvironment?.label ?? gt`All projects`,
-                  filtered: filterProject !== undefined || filterEnvironment !== undefined,
-                  items: buildHomeListFilterMenuItems(
-                    {
-                      environments: props.environments,
-                      projects: filterProjects,
-                      selectedEnvironmentId: props.selectedEnvironmentId,
-                      selectedProjectKey: props.selectedProjectKey,
-                      onEnvironmentChange: props.onEnvironmentChange,
-                      onProjectChange: props.onProjectChange,
-                    },
-                    m,
-                  ),
-                }
-              : null
-          }
-        />
-      ) : null}
+      {!cardsMode ? null : homeLayout === "window" ? (
+        <RainWindow {...summary} scope={cardScope} />
+      ) : homeLayout === "tiles" || cardItems?.some((item) => item.type === "card-live") ? (
+        <ThreadCardTally {...summary} scope={cardScope} />
+      ) : (
+        // The live layout falls back to the counts when it has no thread to feature.
+        <ThreadCardSummaryDisplay {...summary} scope={cardScope} />
+      )}
     </>
   );
 

@@ -2,6 +2,7 @@ import { createRuntimeCommand } from "@t3tools/client-runtime/state/runtime";
 import * as Effect from "effect/Effect";
 import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
 
+import type { HomeLayout } from "../lib/homeLayout";
 import * as MobilePreferences from "../persistence/mobile-preferences";
 import * as Runtime from "../lib/runtime";
 import { appAtomRegistry } from "./atom-registry";
@@ -128,6 +129,11 @@ export const usageLimitsShowUsedAtom = Atom.make((get): boolean | null => {
   const preferences = get(mobilePreferencesAtom);
   if (!AsyncResult.isSuccess(preferences) || preferences.waiting) return null;
   return preferences.value.usageLimitsShowUsed === true;
+});
+/** RainCode: Home's layout, or null until preferences load. */
+export const homeLayoutAtom = Atom.make((get): HomeLayout | null => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) ? (preferences.value.homeLayout ?? "classic") : null;
 });
 
 export function resizeImageAttachmentsFromPreferences(

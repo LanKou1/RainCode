@@ -1,5 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 
+import type { HomeLayout } from "../../lib/homeLayout";
 import {
   resolveThreadListRowStatus,
   threadHasUnseenCompletion,
@@ -18,7 +19,7 @@ export function threadCardMark(
 ): ThreadCardMark {
   const status = resolveThreadListRowStatus(thread);
   if (status === "approval" || status === "input" || status === "request") return "needs-you";
-  if (status === "working") return "working";
+  if (status === "preparing" || status === "working" || status === "waiting") return "working";
   if (status === "failed" || status === "limited") return "failed";
   return threadHasUnseenCompletion(thread) ? "done" : null;
 }
@@ -38,6 +39,39 @@ export interface ThreadCardHeaderItem {
   /** The branch the card's lead thread is on; rows on it leave their branch chip out. */
   readonly branch: string | null;
   readonly threadCount: number;
+  /** One mark per thread, drawn as a gauge in place of the branch and count; null in classic. */
+  readonly gauge: ReadonlyArray<ThreadCardMark> | null;
+  /** The tiles layout's lead project, titled large. */
+  readonly large: boolean;
+  /** Set on a card opened from a tile: folds it back into one. */
+  readonly foldProjectKey: string | null;
+}
+
+/** The live layout's running thread, or its latest one, on a key of its own above the cards. */
+export interface ThreadCardLiveItem {
+  readonly type: "card-live";
+  readonly key: string;
+  readonly row: ThreadListThreadRow;
+  readonly mark: ThreadCardMark;
+  readonly projectTitle: string;
+}
+
+export interface ThreadCardProjectTile {
+  readonly kind: "project";
+  readonly key: string;
+  readonly title: string;
+  readonly gauge: ReadonlyArray<ThreadCardMark>;
+  readonly lead: ThreadListThreadRow;
+  readonly leadMark: ThreadCardMark;
+}
+
+export type ThreadCardTile = ThreadCardProjectTile | { readonly kind: "today" };
+
+/** One row of the tiles layout: two tiles, or one across. */
+export interface ThreadCardTilesItem {
+  readonly type: "card-tiles";
+  readonly key: string;
+  readonly tiles: ReadonlyArray<ThreadCardTile>;
 }
 
 export interface ThreadCardThreadItem {
@@ -64,7 +98,9 @@ export type ThreadCardListItem =
   | ThreadListPendingListItem
   | ThreadCardHeaderItem
   | ThreadCardThreadItem
-  | ThreadCardQuietItem;
+  | ThreadCardQuietItem
+  | ThreadCardLiveItem
+  | ThreadCardTilesItem;
 
 interface ProjectGroup {
   readonly key: string;
@@ -72,6 +108,39 @@ interface ProjectGroup {
   readonly firstIndex: number;
   readonly active: Array<{ row: ThreadListThreadRow; mark: ThreadCardMark }>;
   readonly quiet: ThreadListThreadRow[];
+}
+
+function finishedAtMs(row: ThreadListThreadRow): number {
+  const { latestRun, updatedAt } = row.item.thread;
+  return Date.parse(latestRun?.completedAt ?? updatedAt);
+}
+
+/**
+ * Takes the live layout's featured row out of its project: the first running one, else the one
+ * that ran last. A thread that needs you keeps its raised row, and a snoozed one stays away.
+ */
+function takeLiveRow(groups: ReadonlyArray<ProjectGroup>): ThreadCardLiveItem | null {
+  const candidates = groups.flatMap((group) => [
+    ...group.active
+      .filter((entry) => entry.mark !== "needs-you")
+      .map((entry) => ({ group, ...entry })),
+    ...group.quiet
+      .filter((row) => !row.item.snoozed)
+      .map((row) => ({ group, row, mark: null as ThreadCardMark })),
+  ]);
+  const [first, ...rest] = candidates;
+  if (!first) return null;
+  const { group, row, mark } =
+    candidates.find((candidate) => candidate.mark === "working") ??
+    rest.reduce(
+      (latest, candidate) =>
+        finishedAtMs(candidate.row) > finishedAtMs(latest.row) ? candidate : latest,
+      first,
+    );
+  const activeIndex = group.active.findIndex((entry) => entry.row === row);
+  if (activeIndex >= 0) group.active.splice(activeIndex, 1);
+  else group.quiet.splice(group.quiet.indexOf(row), 1);
+  return { type: "card-live", key: row.key, row, mark, projectTitle: group.title };
 }
 
 /** Regroups the list's rows into project cards; snoozed and settled rows fold into "quiet". */
@@ -82,6 +151,9 @@ export function buildThreadCardItems(input: {
     readonly title: string;
   };
   readonly expandedQuiet: ReadonlySet<string>;
+  readonly layout: HomeLayout;
+  /** The tiles layout's projects opened from a tile into a full card. */
+  readonly openTiles: ReadonlySet<string>;
 }): ThreadCardListItem[] {
   const pending: ThreadListPendingListItem[] = [];
   const groups = new Map<string, ProjectGroup>();
@@ -114,9 +186,34 @@ export function buildThreadCardItems(input: {
   ordered.sort((a, b) => a.rank - b.rank || a.firstIndex - b.firstIndex);
 
   const result: ThreadCardListItem[] = [...pending];
-  for (const group of ordered) {
+  if (input.layout === "live") {
+    const live = takeLiveRow(ordered);
+    if (live) result.push(live);
+  }
+
+  const tiles: ThreadCardTile[] = [];
+  for (const [groupIndex, group] of ordered.entries()) {
+    const lead = group.active[0]?.row ?? group.quiet[0];
+    // The live key can take a project's only thread.
+    if (!lead) continue;
+    const gauge =
+      input.layout === "classic"
+        ? null
+        : [...group.active.map((entry) => entry.mark), ...group.quiet.map(() => null)];
+    const opened = groupIndex > 0 && input.openTiles.has(group.key);
+    if (input.layout === "tiles" && gauge && groupIndex > 0 && !opened) {
+      tiles.push({
+        kind: "project",
+        key: group.key,
+        title: group.title,
+        gauge,
+        lead,
+        leadMark: group.active[0]?.mark ?? null,
+      });
+      continue;
+    }
     const expanded = input.expandedQuiet.has(group.key);
-    const branch = (group.active[0]?.row ?? group.quiet[0])?.item.thread.branch ?? null;
+    const branch = lead.item.thread.branch ?? null;
     const card: Array<ThreadCardHeaderItem | ThreadCardThreadItem | ThreadCardQuietItem> = [
       {
         type: "card-header",
@@ -124,6 +221,9 @@ export function buildThreadCardItems(input: {
         title: group.title,
         branch,
         threadCount: group.active.length + group.quiet.length,
+        gauge,
+        large: input.layout === "tiles" && groupIndex === 0,
+        foldProjectKey: input.layout === "tiles" && opened ? group.key : null,
       },
     ];
     group.active.forEach(({ row, mark }, index) => {
@@ -164,7 +264,37 @@ export function buildThreadCardItems(input: {
     if (last.type !== "card-header") card[card.length - 1] = { ...last, cardEnd: true };
     result.push(...card);
   }
+  if (input.layout === "tiles" && ordered.length > 0) {
+    tiles.push({ kind: "today" });
+    for (let index = 0; index < tiles.length; index += 2) {
+      const pair = tiles.slice(index, index + 2);
+      result.push({
+        type: "card-tiles",
+        key: `card-tiles:${pair.map((tile) => (tile.kind === "today" ? "today" : tile.key)).join("|")}`,
+        tiles: pair,
+      });
+    }
+  }
   return result;
+}
+
+function gaugesAreEqual(
+  previous: ReadonlyArray<ThreadCardMark> | null,
+  gauge: ReadonlyArray<ThreadCardMark> | null,
+): boolean {
+  if (previous === null || gauge === null) return previous === gauge;
+  return previous.length === gauge.length && previous.every((mark, i) => mark === gauge[i]);
+}
+
+function tilesAreEqual(previous: ThreadCardTile, tile: ThreadCardTile | undefined): boolean {
+  if (previous.kind === "today" || tile?.kind !== "project") return previous.kind === tile?.kind;
+  return (
+    previous.key === tile.key &&
+    previous.title === tile.title &&
+    previous.lead === tile.lead &&
+    previous.leadMark === tile.leadMark &&
+    gaugesAreEqual(previous.gauge, tile.gauge)
+  );
 }
 
 export function threadCardItemsAreEqual(
@@ -180,7 +310,23 @@ export function threadCardItemsAreEqual(
         previous.type === "card-header" &&
         previous.title === item.title &&
         previous.branch === item.branch &&
-        previous.threadCount === item.threadCount
+        previous.threadCount === item.threadCount &&
+        previous.large === item.large &&
+        previous.foldProjectKey === item.foldProjectKey &&
+        gaugesAreEqual(previous.gauge, item.gauge)
+      );
+    case "card-live":
+      return (
+        previous.type === "card-live" &&
+        previous.row === item.row &&
+        previous.mark === item.mark &&
+        previous.projectTitle === item.projectTitle
+      );
+    case "card-tiles":
+      return (
+        previous.type === "card-tiles" &&
+        previous.tiles.length === item.tiles.length &&
+        previous.tiles.every((tile, i) => tilesAreEqual(tile, item.tiles[i]))
       );
     case "card-thread":
       return (
