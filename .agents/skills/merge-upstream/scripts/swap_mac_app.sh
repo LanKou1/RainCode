@@ -30,8 +30,14 @@ for i in {1..30}; do [[ -z $(port_owner) ]] && break; sleep 2; done
 rm -rf $backups/RainCode-previous.app
 mv $app $backups/RainCode-previous.app
 ditto $new $app
-open $app
-for i in {1..40}; do sleep 3; env=$(curl -s -m 5 http://127.0.0.1:3773/.well-known/t3/environment || true); [[ -n $env ]] && break; done
-[[ -n $env ]] || { echo "the new app is not answering; previous app: $backups/RainCode-previous.app, database: $saved"; exit 1 }
+# macOS can drop an open right after the old app quits, so try again while no app is running.
+# The server also answers before it is ready; only a ready one reports its database version.
+for i in {1..40}; do
+  pgrep -f "^$app/Contents/MacOS/RainCode\$" >/dev/null || open $app || true
+  sleep 3
+  env=$(curl -s -m 5 http://127.0.0.1:3773/.well-known/t3/environment || true)
+  [[ $env == *databaseMigration* ]] && break
+done
+[[ $env == *databaseMigration* ]] || { echo "the new app is not answering; previous app: $backups/RainCode-previous.app, database: $saved"; exit 1 }
 echo "SWAPPED at $(date '+%H:%M'); $(grep -o '"databaseMigration":[0-9]*' <<<$env); backup $saved"
 [[ $(curl -s http://127.0.0.1:3773/apple-touch-icon.png | shasum) == $(shasum < ${0:A:h}/../../../../apps/web/public/apple-touch-icon.png) ]] && echo "boot icon is RainCode's" || echo "WARNING: boot icon is not RainCode's"
