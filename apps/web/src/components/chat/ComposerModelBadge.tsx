@@ -1,5 +1,5 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import type { ProviderDriverKind } from "@t3tools/contracts";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { useGT, useLocale, useMessages } from "gt-react";
 import { useId, useLayoutEffect, useRef } from "react";
 

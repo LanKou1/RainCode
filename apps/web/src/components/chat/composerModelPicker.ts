@@ -2,7 +2,7 @@ import {
   isReasoningControl,
   selectableProviderOptionChoices,
 } from "@t3tools/client-runtime/model-traits";
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { getDisplayModelName, type ModelEsque } from "./providerIconUtils";

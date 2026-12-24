@@ -1,9 +1,10 @@
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { buildThreadListRowItems } from "@t3tools/client-runtime/state/thread-list";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 
+import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { makeThreadShellFixture } from "../../test-fixtures";
 import { buildThreadCardItems } from "./threadListCards";
-import { buildThreadListRowItems } from "./threadList";
 
 function rows(
   threads: ReadonlyArray<{
@@ -15,7 +16,7 @@ function rows(
     finishedAt?: string;
   }>,
 ) {
-  return buildThreadListRowItems({
+  return buildThreadListRowItems<PendingNewTask>({
     pendingTasks: [],
     items: threads.map((thread) => ({
       thread: makeThreadShellFixture({

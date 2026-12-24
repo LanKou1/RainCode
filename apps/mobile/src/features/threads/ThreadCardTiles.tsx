@@ -1,4 +1,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import {
+  resolveThreadListRowStatus,
+  threadHasUnseenCompletion,
+} from "@t3tools/client-runtime/state/thread-list";
 import { useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -12,7 +16,6 @@ import { DOT_FONT_FAMILY, TE_FONT_FAMILIES } from "../../lib/fontFamilies";
 import { useUsage } from "../../state/usage";
 import { hourlyDayWindows, tokensByHour } from "../log/logData";
 import { dotPath, RAIN_CELL } from "./rainPattern";
-import { resolveThreadListRowStatus, threadHasUnseenCompletion } from "./threadList";
 import { ThreadCardMarkView, threadRowStatusLabel } from "./thread-list-items";
 import { TimeSince } from "./ThreadLiveKey";
 import { ThreadGauge, useInkDisplayStyle, useSummaryLabels } from "./thread-list-cards";

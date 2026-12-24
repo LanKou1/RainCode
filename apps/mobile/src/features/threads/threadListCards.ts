@@ -1,13 +1,14 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-
-import type { HomeLayout } from "../../lib/homeLayout";
 import {
   resolveThreadListRowStatus,
   threadHasUnseenCompletion,
-  type ThreadListRowItem,
   type ThreadListPendingListItem,
   type ThreadListThreadRow,
-} from "./threadList";
+} from "@t3tools/client-runtime/state/thread-list";
+
+import type { HomeLayout } from "../../lib/homeLayout";
+import type { PendingNewTask } from "../../state/use-pending-new-tasks";
+import type { ThreadListRowItem } from "./threadList";
 
 // RainCode: the thread list as one card per project, ordered by what needs attention.
 
@@ -95,7 +96,7 @@ export interface ThreadCardQuietItem {
 }
 
 export type ThreadCardListItem =
-  | ThreadListPendingListItem
+  | ThreadListPendingListItem<PendingNewTask>
   | ThreadCardHeaderItem
   | ThreadCardThreadItem
   | ThreadCardQuietItem
@@ -155,7 +156,7 @@ export function buildThreadCardItems(input: {
   /** The tiles layout's projects opened from a tile into a full card. */
   readonly openTiles: ReadonlySet<string>;
 }): ThreadCardListItem[] {
-  const pending: ThreadListPendingListItem[] = [];
+  const pending: ThreadListPendingListItem<PendingNewTask>[] = [];
   const groups = new Map<string, ProjectGroup>();
   input.items.forEach((item, index) => {
     if (item.type === "list-pending") {

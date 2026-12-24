@@ -1,6 +1,6 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { useGT } from "gt-react";
 import { SearchIcon, WorkflowIcon, ZapIcon } from "lucide-react";
 import {
