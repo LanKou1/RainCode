@@ -18,6 +18,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { formatContextWindowTokens } from "~/lib/contextWindow";
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { registerModelPickerContent } from "../../modelPickerVisibility";
+import { OpenPopupRegistration } from "../ui/open-popups";
 import { isProviderInstancePickerReady, type ProviderInstanceEntry } from "../../providerInstances";
 import { contextHeat } from "./ComposerModelBadge.logic";
 import { type PanelRow, searchPanelRows } from "./ComposerModelPanel.logic";
@@ -59,6 +60,7 @@ export function ComposerModelPanelPopup(props: {
   const { popupRef, triggerRef } = props;
   return (
     <PopoverPrimitive.Portal>
+      <OpenPopupRegistration />
       {/* Sits exactly on the composer, bottom edges together, and grows up from it. */}
       <PopoverPrimitive.Positioner
         anchor={() =>

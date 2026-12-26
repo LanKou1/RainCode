@@ -55,6 +55,9 @@ Run these two at the same time, after committing (before the commit, `check:chan
   composer…" and "sends a Codex follow-up on a cold Claude thread…". Look into any other failure. A new
   upstream sidebar test that cannot find its row usually needs `boringSidebarEnabled: false` in its
   settings: RainCode defaults to project folders, T3 to cards.
+  A model picker test that cannot find "Search models..." needs "Search models". RainCode's picker
+  (`ComposerModelPanel.tsx`) does not use the shared popover, so a fix made in `ui/popover.tsx` has to
+  be added there too. Rerun a `ChatView.browser.test.tsx` failure alone before trusting it.
 - A throwaway server on a copy of the live data, to prove the migrations:
   `sqlite3 -readonly ~/.raincode/userdata/statev2.sqlite ".backup '$WORK/.t3/userdata/statev2.sqlite'"`,
   then `vp run dev` in `$WORK`. Look for "Migrations ran successfully", open the `pairingUrl`, and look
