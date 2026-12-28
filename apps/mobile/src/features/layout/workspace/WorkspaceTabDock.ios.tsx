@@ -16,6 +16,7 @@ import { useFloatingWorkspaceTabs, useSidebarWorkspaceTabs } from "./useSystemWo
 import { useWorkspaceCompose } from "./useWorkspaceCompose";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { TeTabDock } from "./TeTabDock.ios";
+import { useWorkspaceRail } from "./workspace-rail";
 
 const NativeSidebarTabBar = requireNativeView<
   ViewProps & {
@@ -52,6 +53,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
   );
   const { colors, colorScheme } = useControlTheme();
   const compose = useWorkspaceCompose();
+  const rail = useWorkspaceRail();
   // Floating tabs carry compose beside them, and keep its room when it's gone so the tabs hold still.
   const compact = useFloatingWorkspaceTabs();
   // A split view keeps compose in its sidebar, beside the tabs, and never in the detail column.
@@ -70,15 +72,27 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
     workspace.settingsOpen,
     hidden,
   );
-  if (compact && deviceType === "phone") {
-    return (
+  if (deviceType === "pad" || (compact && deviceType === "phone")) {
+    const dockWidth = width ?? nativeSidebarColumnWidth(layout);
+    const dock = (
       <TeTabDock
+        width={dockWidth}
+        rail={rail}
         tabs={tabs}
         selectedTab={selectedTab}
         colorScheme={colorScheme === "dark" ? "dark" : "light"}
         onSelect={selectTab}
         compose={compose && onCompose ? { label: compose.label, onPress: onCompose } : null}
       />
+    );
+    if (rail || width === undefined || width === windowWidth) return dock;
+    return (
+      <View
+        pointerEvents="box-none"
+        style={{ position: "absolute", left: 0, bottom: 0, top: 0, width }}
+      >
+        {dock}
+      </View>
     );
   }
   // UIKit loses accessible names when updating nil-titled items in place.

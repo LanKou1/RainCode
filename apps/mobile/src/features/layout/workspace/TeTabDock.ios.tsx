@@ -1,15 +1,31 @@
 import { msg, useMessages } from "gt-react-native";
-import { Pressable, View, useWindowDimensions } from "react-native";
-import Animated, { ReduceMotion, ZoomIn, ZoomOut } from "react-native-reanimated";
+import { use, useLayoutEffect, useState } from "react";
+import { Pressable, View } from "react-native";
+import Animated, {
+  Easing,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  ZoomIn,
+  ZoomOut,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Circle, Path, Svg } from "react-native-svg";
 
 import { SymbolView } from "../../../components/ui/AppSymbol";
 import { useReduceMotionEnabled } from "../../../lib/appState";
+import { NativeWorkspaceTabActivityContext } from "../../../native/v5-workspace-context";
 import type { NavigationTab } from "./navigation-tab-order";
+import {
+  DOCK_GAP,
+  WORKSPACE_RAIL,
+  workspaceDockBottom,
+  workspaceRailBarHeight,
+} from "./workspace-rail";
 import { NAVIGATION_TAB_ICONS, WORKSPACE_TAB_LABELS } from "./navigation-tabs";
 
-// RainCode: the phone's tab bar as a flat TE-lite dock, the selected tab a raised key.
+// RainCode: the tab bar as a flat TE-lite dock, the selected tab a raised key.
 
 const PALETTE = {
   light: {
@@ -34,9 +50,11 @@ const PALETTE = {
 
 const BAR_HEIGHT = 60;
 const KEY_INSET = 9;
-const KEY_WIDTH = 50;
+const MAX_KEY_WIDTH = 50;
 const DOCK_MARGIN = 12;
-const DOCK_GAP = 8;
+const KEY_TIMING = { duration: 220, easing: Easing.out(Easing.cubic) };
+/** Where the rail's raised key last stood. Each iPad tab draws its own rail, so the key carries on. */
+let lastRailKey: number | null = null;
 
 /** The dock's own line icons, drawn rather than taken from the system's glyphs. */
 function DockIcon(props: { readonly tab: NavigationTab | "settings"; readonly color: string }) {
@@ -88,6 +106,10 @@ function DockIcon(props: { readonly tab: NavigationTab | "settings"; readonly co
 }
 
 export function TeTabDock(props: {
+  /** The window or sidebar column the dock spans. */
+  readonly width: number;
+  /** Stands the dock up at the foot of the iPad's rail. */
+  readonly rail?: boolean;
   readonly tabs: ReadonlyArray<NavigationTab | "settings">;
   readonly selectedTab: string;
   readonly colorScheme: "light" | "dark";
@@ -96,63 +118,99 @@ export function TeTabDock(props: {
 }) {
   const m = useMessages();
   const insets = useSafeAreaInsets();
+  const rail = props.rail === true;
+  const inset = rail ? WORKSPACE_RAIL.inset : KEY_INSET;
+  const composeSize = rail ? WORKSPACE_RAIL.barWidth : BAR_HEIGHT;
   const palette = PALETTE[props.colorScheme];
   const reduceMotion = useReduceMotionEnabled();
-  const { width: windowWidth } = useWindowDimensions();
-  // The bar's width is fixed by the window, since the compose slot always keeps its room.
-  const barWidth = windowWidth - DOCK_MARGIN * 2 - DOCK_GAP - BAR_HEIGHT;
-  const keyStep =
-    props.tabs.length > 1 ? (barWidth - KEY_INSET * 2 - KEY_WIDTH) / (props.tabs.length - 1) : 0;
+  // The compose slot always keeps its room. UIKit can size a sidebar column away from the width
+  // it was asked for, so the laid-out bar has the last word.
+  const [measuredBar, setMeasuredBar] = useState<{ width: number; bar: number } | null>(null);
+  const barLength = rail
+    ? workspaceRailBarHeight(props.tabs.length)
+    : measuredBar?.width === props.width
+      ? measuredBar.bar
+      : props.width - DOCK_MARGIN * 2 - DOCK_GAP - BAR_HEIGHT;
+  const keysLength = barLength - inset * 2;
+  const keyWidth = rail
+    ? WORKSPACE_RAIL.key
+    : Math.min(MAX_KEY_WIDTH, keysLength / Math.max(1, props.tabs.length));
+  const keyHeight = rail ? WORKSPACE_RAIL.key : BAR_HEIGHT - KEY_INSET * 2;
+  const keyStep = props.tabs.length > 1 ? (keysLength - keyWidth) / (props.tabs.length - 1) : 0;
   const selectedIndex = props.tabs.findIndex((tab) => tab === props.selectedTab);
+  const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
+  const [firstKey] = useState(() => (rail ? (lastRailKey ?? selectedIndex) : selectedIndex));
+  const keyPlace = useSharedValue(firstKey);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- slides the Reanimated key from the tab that was showing to this one
+  useLayoutEffect(() => {
+    if (!tabActive || selectedIndex < 0) return;
+    if (rail) {
+      if (lastRailKey !== null) keyPlace.set(lastRailKey);
+      lastRailKey = selectedIndex;
+    }
+    keyPlace.set(reduceMotion ? selectedIndex : withTiming(selectedIndex, KEY_TIMING));
+  }, [keyPlace, rail, reduceMotion, selectedIndex, tabActive]);
+  const keyStyle = useAnimatedStyle(() => ({
+    transform: rail
+      ? [{ translateY: keyPlace.get() * keyStep }]
+      : [{ translateX: keyPlace.get() * keyStep }],
+  }));
   return (
     <View
       pointerEvents="box-none"
       style={{
         position: "absolute",
-        left: DOCK_MARGIN,
-        right: DOCK_MARGIN,
-        // Just clear of the home indicator, where the dock's design places it.
-        bottom: Math.max(12, insets.bottom - 6),
-        height: BAR_HEIGHT,
-        flexDirection: "row",
+        bottom: workspaceDockBottom(insets.bottom),
         gap: DOCK_GAP,
+        ...(rail
+          ? {
+              left: (WORKSPACE_RAIL.width - WORKSPACE_RAIL.barWidth) / 2,
+              width: WORKSPACE_RAIL.barWidth,
+            }
+          : {
+              left: DOCK_MARGIN,
+              right: DOCK_MARGIN,
+              height: BAR_HEIGHT,
+              flexDirection: "row",
+            }),
       }}
     >
       <View
         accessibilityRole="tablist"
+        onLayout={(event) =>
+          setMeasuredBar({ width: props.width, bar: event.nativeEvent.layout.width })
+        }
         style={{
-          flex: 1,
-          borderRadius: 18,
+          ...(rail ? { height: barLength } : { flex: 1, flexDirection: "row" }),
+          borderRadius: rail ? 15 : 18,
           borderCurve: "continuous",
           backgroundColor: palette.bar,
           // An outer ring, so the bar keeps its full height inside the outline.
           boxShadow: `0 0 0 1px ${palette.ring}`,
-          flexDirection: "row",
-          // Square-ish keys spread across the bar with one inset at its ends, so the raised key
+          // Square-ish keys spread along the bar with one inset at its ends, so the raised key
           // keeps its shape at any phone width.
           justifyContent: "space-between",
-          padding: KEY_INSET,
+          padding: inset,
         }}
       >
         {selectedIndex >= 0 ? (
           // One raised key slides to the selected tab rather than jumping between them.
           <Animated.View
             pointerEvents="none"
-            style={{
-              position: "absolute",
-              top: KEY_INSET,
-              left: KEY_INSET,
-              width: KEY_WIDTH,
-              height: BAR_HEIGHT - KEY_INSET * 2,
-              borderRadius: 11,
-              borderCurve: "continuous",
-              backgroundColor: palette.key,
-              boxShadow: `0 2px 0 ${palette.keyShadow}`,
-              transform: [{ translateX: selectedIndex * keyStep }],
-              transitionProperty: "transform",
-              transitionDuration: reduceMotion ? 0 : 200,
-              transitionTimingFunction: "ease-out",
-            }}
+            style={[
+              keyStyle,
+              {
+                position: "absolute",
+                top: inset,
+                left: inset,
+                width: keyWidth,
+                height: keyHeight,
+                borderRadius: 11,
+                borderCurve: "continuous",
+                backgroundColor: palette.key,
+                boxShadow: `0 2px 0 ${palette.keyShadow}`,
+              },
+            ]}
           />
         ) : null}
         {props.tabs.map((tab) => {
@@ -166,7 +224,8 @@ export function TeTabDock(props: {
               accessibilityState={{ selected }}
               onPress={() => props.onSelect(tab)}
               style={({ pressed }) => ({
-                width: KEY_WIDTH,
+                width: keyWidth,
+                height: keyHeight,
                 alignItems: "center",
                 justifyContent: "center",
                 opacity: !selected && pressed ? 0.6 : 1,
@@ -190,7 +249,7 @@ export function TeTabDock(props: {
         })}
       </View>
       {/* The slot keeps its room on tabs with nothing to start, so the tabs hold still. */}
-      <View style={{ width: BAR_HEIGHT, height: BAR_HEIGHT }}>
+      <View style={{ width: composeSize, height: composeSize }}>
         {props.compose ? (
           <Animated.View
             entering={ZoomIn.duration(180).reduceMotion(ReduceMotion.System)}
@@ -202,9 +261,9 @@ export function TeTabDock(props: {
               onPress={props.compose.onPress}
               className="bg-primary"
               style={({ pressed }) => ({
-                width: BAR_HEIGHT,
-                height: BAR_HEIGHT,
-                borderRadius: 18,
+                width: composeSize,
+                height: composeSize,
+                borderRadius: rail ? 15 : 18,
                 borderCurve: "continuous",
                 alignItems: "center",
                 justifyContent: "center",

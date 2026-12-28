@@ -171,6 +171,8 @@ import {
 import { QueuedMessageIcon } from "./queued-message-icon";
 import { shouldFadeThreadRow } from "./thread-row-emphasis";
 import { ThreadDrizzle } from "./ThreadDrizzle";
+import { Path, Svg } from "react-native-svg";
+import { rgb, type UmbrellaColor } from "../../lib/umbrellaColors";
 import { LIVE_KEY_TIMER_STYLE, ThreadLiveKey, type ThreadLiveKeyDetail } from "./ThreadLiveKey";
 import type { ThreadCardMark } from "./threadListCards";
 import { ThreadSearchMatchExcerpt } from "./thread-search-match";
@@ -273,13 +275,48 @@ const STATUS_LABEL_BY_STATUS: Partial<Record<ThreadListStatus, StatusLabel>> = {
 };
 // RainCode: the one quiet mark a row in a project card carries.
 const CARD_MARK_WIDTH = 12;
+const UMBRELLA_MARK_WIDTH = 18;
 const CARD_ROW_CONTENT_CLASS_NAME = "px-4 py-2.5";
 const CARD_STAR_CONTENT_CLASS_NAME = "px-3.5 py-1";
 const CARD_TIME_STYLE = { fontFamily: TE_FONT_FAMILIES.monoRegular, fontSize: 11 } as const;
+/** The row's panel of its project's umbrella: full, deep while quiet, hollow once stopped. */
+function UmbrellaPanelMark(props: {
+  readonly mark: ThreadCardMark;
+  readonly color: UmbrellaColor;
+}) {
+  const cloth = rgb(props.mark === null ? props.color.deep : props.color.base);
+  return (
+    <Svg width={17} height={17} viewBox="-11 -21 22 22">
+      <Path
+        d="M0 0L-10 -19Q0 -14 10 -19Z"
+        fill={props.mark === "failed" ? "none" : cloth}
+        stroke={cloth}
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
 export function ThreadCardMarkView(props: {
   readonly mark: ThreadCardMark;
   readonly lineHeight: number;
+  readonly umbrella?: UmbrellaColor;
 }) {
+  if (props.umbrella) {
+    return (
+      <View
+        className="items-center justify-center"
+        style={{ width: UMBRELLA_MARK_WIDTH, height: props.lineHeight }}
+      >
+        {props.mark === "working" ? (
+          <ThreadDrizzle color={rgb(props.umbrella.base)} />
+        ) : (
+          <UmbrellaPanelMark mark={props.mark} color={props.umbrella} />
+        )}
+      </View>
+    );
+  }
   return (
     <View
       className="items-center justify-center"
@@ -305,6 +342,7 @@ const WOKE_ICON_SIZE = Platform.OS === "android" ? (13 * 24) / 18 : 13;
 /** A row whose environment is checking in, so its content can be out of date. */
 const SYNC_DIMMED_STYLE = { opacity: 0.76 } as const;
 const FADED_CARD_STYLE = { opacity: 0.55 } as const;
+const SOFT_CARD_STYLE = { opacity: 0.8 } as const;
 const DONE_STATUS_LABEL: StatusLabel = {
   label: msg({ context: "thread status, turn finished" })`Done`,
   icon: "checkmark.circle.fill",
@@ -1595,6 +1633,10 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly liveProjectTitle?: string;
   /** The card's branch; a row on it leaves its own branch chip out. */
   readonly cardProjectBranch?: string | null;
+  /** Set under the umbrellas: the row's mark is a panel of its project's. */
+  readonly umbrella?: UmbrellaColor;
+  /** Beside an open thread the list is for finding your way, so quiet rows stay readable. */
+  readonly beside?: boolean;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const metrics = useThreadRowMetrics();
@@ -1668,9 +1710,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const rowAppearance = inCard
     ? {
         ...baseAppearance,
-        className: isLiveKey ? "bg-subtle-strong" : "bg-card",
+        className: isLiveKey
+          ? "bg-subtle-strong"
+          : selected
+            ? "rounded-xl bg-subtle-strong"
+            : "bg-card",
         swipeBackgroundColor: cardSurface,
-        providerIconSurfaceColor: cardSurface,
+        providerIconSurfaceColor: selected ? theme["--color-subtle-strong"] : cardSurface,
       }
     : baseAppearance;
 
@@ -2671,7 +2717,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <>
       <View className="flex-row items-start gap-2.5">
         {props.star ? null : (
-          <ThreadCardMarkView mark={props.cardMark ?? null} lineHeight={metrics.titleLineHeight} />
+          <ThreadCardMarkView
+            mark={props.cardMark ?? null}
+            lineHeight={metrics.titleLineHeight}
+            umbrella={props.umbrella}
+          />
         )}
         <Text
           className={cn(
@@ -2854,7 +2904,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       collapsable={false}
       style={
         (inCard ? cardRecedes : fadeCard)
-          ? FADED_CARD_STYLE
+          ? props.beside
+            ? SOFT_CARD_STYLE
+            : FADED_CARD_STYLE
           : syncDimmed
             ? SYNC_DIMMED_STYLE
             : undefined
@@ -2961,6 +3013,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       swipe?.onAccessibilityAction(event);
     },
   });
+  // RainCode: the thread open beside the iPad's cards gets a bar, as its tint is faint in the dark.
+  const openMark =
+    inCard && selected ? (
+      <View
+        pointerEvents="none"
+        className="absolute inset-y-2.5 left-1 w-[3px] rounded-full bg-foreground"
+      />
+    ) : null;
   const rowContent = (close: () => void, accessibility?: ReturnType<typeof rowAccessibility>) =>
     variant === "card" || props.outline || isLiveKey ? (
       <RowPressable
@@ -2981,6 +3041,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         {...rowPress(close)}
         style={cardStyle}
       >
+        {openMark}
         {props.outline?.color ? (
           <ThreadGroupTint color={props.outline.color} end={props.groupEnd === true} />
         ) : null}
@@ -3032,6 +3093,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         {...rowPress(close)}
         style={slimStyle}
       >
+        {openMark}
         <View
           collapsable={false}
           style={syncDimmed ? SYNC_DIMMED_STYLE : undefined}

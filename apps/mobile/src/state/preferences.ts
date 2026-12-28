@@ -137,6 +137,19 @@ export const homeLayoutAtom = Atom.make((get): HomeLayout | null => {
   const preferences = get(mobilePreferencesAtom);
   return AsyncResult.isSuccess(preferences) ? (preferences.value.homeLayout ?? "classic") : null;
 });
+/** RainCode: whether the iPad sidebar folds down to its umbrellas beside an open thread. */
+export const threadListFoldedAtom = Atom.make((get): boolean => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) && preferences.value.threadListFolded === true;
+});
+const NO_UMBRELLA_COLORS: Readonly<Record<string, number>> = {};
+/** RainCode: the saved umbrella colors, or null until preferences load. */
+export const umbrellaColorsAtom = Atom.make((get): Readonly<Record<string, number>> | null => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences)
+    ? (preferences.value.umbrellaColors ?? NO_UMBRELLA_COLORS)
+    : null;
+});
 
 export function resizeImageAttachmentsFromPreferences(
   preferences: MobilePreferences.Preferences | undefined,

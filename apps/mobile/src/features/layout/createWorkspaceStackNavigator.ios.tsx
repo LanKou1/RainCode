@@ -37,6 +37,9 @@ import { scopedThreadKey } from "../../lib/scopedEntities";
 import { WorkspaceTabsProvider, useWorkspaceTabs } from "./workspace/WorkspaceTabsContext";
 import { WorkspaceNativeTabs } from "./workspace/WorkspaceNativeTabs.ios";
 import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock";
+import { WORKSPACE_RAIL } from "./workspace/workspace-rail";
+import { homeLayoutAtom, threadListFoldedAtom } from "../../state/preferences";
+import { useAtomValue } from "@effect/atom-react";
 import { NAVIGATION_TAB_ORDER } from "./workspace/navigation-tab-order";
 import { workspaceUsesColumns } from "./workspace/workspace-tabs-state";
 import { useWorkspaceCompose } from "./workspace/useWorkspaceCompose";
@@ -46,11 +49,13 @@ import { workspaceRoutesOf } from "./workspace-overlay-routes";
 import { setNativelyPoppingWorkspaceRoute } from "./workspace/workspace-detail-selection";
 import { threadSelectionDeferral } from "./deferred-navigation";
 import { useCollapsedSplitColumn } from "./useCollapsedSplitColumn";
+import { useSlidingSidebarWidth } from "./useSlidingSidebarWidth";
 import { useDeviceType, useNativeLayoutMetrics } from "../../native/native-layout-metrics";
 
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "./AdaptiveWorkspaceLayout";
 import { WorkspacePaneDivider } from "./workspace-pane-divider";
 import { WorkspaceEmptyDetail } from "./WorkspaceEmptyDetail";
+import { HomeWeather } from "../home/HomeWeather";
 import { NativeColumnContent as ColumnContent } from "../../native/NativeColumnContent.ios";
 import {
   modalEnvelopeOptions,
@@ -104,6 +109,7 @@ function ColumnScreen(props: {
   readonly selectedThreadKey?: string | null;
   readonly selectedPullRequestKey?: string | null;
   readonly selectedIssueKey?: string | null;
+  readonly threadList?: "open" | "folded";
   readonly onDismiss: (routeKey: string, native: boolean) => void;
   readonly onAppearance: (
     type: "willAppear" | "didAppear" | "willDisappear" | "didDisappear",
@@ -126,6 +132,7 @@ function ColumnScreen(props: {
   const primaryColumn = props.primary
     ? {
         presented,
+        threadList: props.threadList,
         selectedThreadKey: props.selectedThreadKey ?? null,
         selectedPullRequestKey: props.selectedPullRequestKey ?? null,
         selectedIssueKey: props.selectedIssueKey ?? null,
@@ -308,6 +315,33 @@ function WorkspaceColumns(
     if (showInspector) toggleAuxiliaryPane();
   };
   const compactColumn = activeDetailKey ? "secondary" : "primary";
+  const homeLayout = useAtomValue(homeLayoutAtom);
+  const threadListFolded = useAtomValue(threadListFoldedAtom);
+  const threadListFolds =
+    deviceType === "pad" &&
+    layout.usesSplitView &&
+    activeDetailKey !== undefined &&
+    selectedTab === "threads" &&
+    !settingsOpen &&
+    homeLayout === "umbrellas";
+  const primaryColumnWidth = nativeSidebarColumnWidth(layout);
+  // Searching needs the list, so it unfolds until the search ends.
+  const threadList = !threadListFolds
+    ? undefined
+    : threadListFolded && workspaceTabs?.state.tabs.threads.searchMode === "resting"
+      ? "folded"
+      : "open";
+  // UIKit can keep an old width inside looser limits, so a column that folds is held to one.
+  const targetColumnWidth =
+    threadList === "folded"
+      ? WORKSPACE_RAIL.width
+      : threadList === "open" || layout.variant === "medium"
+        ? primaryColumnWidth
+        : null;
+  const heldColumnWidth = useSlidingSidebarWidth(
+    targetColumnWidth,
+    threadList !== undefined && tabActive,
+  );
   const hostRef = useRef<SplitHostCommands>(null);
   const { followAppearance, onCollapse, onExpand } = useCollapsedSplitColumn({
     hostRef,
@@ -357,7 +391,6 @@ function WorkspaceColumns(
 
   const primary = props.descriptors[props.primary.key];
   if (!primary) return null;
-  const primaryColumnWidth = nativeSidebarColumnWidth(layout);
   return (
     <Split.Host
       ref={hostRef}
@@ -407,10 +440,9 @@ function WorkspaceColumns(
       showInspector={showInspector}
       onInspectorHide={hideInspector}
       columnMetrics={{
-        minimumPrimaryColumnWidth: layout.variant === "medium" ? primaryColumnWidth : 280,
-        maximumPrimaryColumnWidth:
-          layout.variant === "medium" ? primaryColumnWidth : Math.max(380, primaryColumnWidth),
-        preferredPrimaryColumnWidthOrFraction: primaryColumnWidth,
+        minimumPrimaryColumnWidth: heldColumnWidth ?? 280,
+        maximumPrimaryColumnWidth: heldColumnWidth ?? Math.max(380, primaryColumnWidth),
+        preferredPrimaryColumnWidthOrFraction: heldColumnWidth ?? primaryColumnWidth,
         minimumSecondaryColumnWidth: INSPECTOR_MIN_MAIN_WIDTH,
         // UIKit can retain its automatic width despite a new preference; constrain both edges.
         minimumInspectorColumnWidth: inspectorWidth,
@@ -427,6 +459,7 @@ function WorkspaceColumns(
             selectedThreadKey={selectedThreadKey}
             selectedPullRequestKey={selectedPullRequestKey}
             selectedIssueKey={selectedIssueKey}
+            threadList={threadList}
             onDismiss={handleNativeDismiss}
             onAppearance={followAppearance}
             navigation={props.navigation}
@@ -445,6 +478,16 @@ function WorkspaceColumns(
             <ColumnContent column="empty-detail">
               <WorkspaceEmptyDetail
                 tab={settingsOpen ? "settings" : selectedTab}
+                display={
+                  deviceType === "pad" &&
+                  layout.usesSplitView &&
+                  tabActive &&
+                  !activeDetailKey &&
+                  !settingsOpen &&
+                  selectedTab === "threads" ? (
+                    <HomeWeather />
+                  ) : undefined
+                }
                 onStartNewTask={
                   // The Duo's sidebar carries compose; iPad also offers the empty-state action.
                   deviceType === "duo-unfolded" && compose ? undefined : openNewTask

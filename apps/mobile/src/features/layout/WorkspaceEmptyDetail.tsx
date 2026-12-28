@@ -1,7 +1,9 @@
 import { T, useGT } from "gt-react-native";
+import type { ReactNode } from "react";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { Platform, Pressable, View } from "react-native";
 
+import { cn } from "../../lib/cn";
 import { AppText as Text } from "../../components/ui/AppText";
 import { NewThreadButton } from "../../components/NewThreadButton";
 import { FloatingActionButton } from "../../components/ui/FloatingActionButton";
@@ -13,6 +15,8 @@ export function WorkspaceEmptyDetail(props: {
   readonly tab?: WorkspaceTab | "settings";
   readonly onStartNewTask?: () => void;
   readonly onAddConnection?: () => void;
+  /** Shown in place of the icon and title. */
+  readonly display?: ReactNode;
 }) {
   const gt = useGT();
   const pullRequests = props.tab === "pullRequests";
@@ -47,22 +51,26 @@ export function WorkspaceEmptyDetail(props: {
             />
           </View>
         ) : (
-          <View className="max-w-[360px] items-center gap-3">
-            <SymbolView
-              name="sidebar.left"
-              size={34}
-              tintColorClassName="accent-icon-subtle"
-              type="hierarchical"
-            />
-            <Text className="text-center text-xl font-t3-bold">
-              {settings
-                ? gt`Select a setting`
-                : pullRequests
-                  ? gt`Select a pull request`
-                  : issues
-                    ? gt`Select an issue`
-                    : gt`Select a thread`}
-            </Text>
+          <View className={cn("items-center gap-3", props.display ? "w-full" : "max-w-[360px]")}>
+            {props.display ?? (
+              <>
+                <SymbolView
+                  name="sidebar.left"
+                  size={34}
+                  tintColorClassName="accent-icon-subtle"
+                  type="hierarchical"
+                />
+                <Text className="text-center text-xl font-t3-bold">
+                  {settings
+                    ? gt`Select a setting`
+                    : pullRequests
+                      ? gt`Select a pull request`
+                      : issues
+                        ? gt`Select an issue`
+                        : gt`Select a thread`}
+                </Text>
+              </>
+            )}
             <Text className="text-center text-base text-foreground-muted">
               {settings
                 ? gt`Choose a page from the sidebar.`

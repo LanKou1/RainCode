@@ -30,13 +30,13 @@ import {
 } from "../../keybindings";
 import { getKeyboardLayoutMap } from "@t3tools/shared/keyboardLayout";
 import { isMacPlatform } from "../../lib/utils";
-import { METRIC_OPTIONS, WINDOW_OPTIONS } from "../usage/usageShortcuts";
+import { METRIC_OPTIONS, WINDOW_SHORTCUT_OPTIONS } from "../usage/usageShortcuts";
 
 // Rank every usage command; mixing rank and alphabetical comparisons makes order input-dependent.
 const usageCommandOrder = new Map<KeybindingCommand, number>(
   [
     "usage.open" as const,
-    ...[...METRIC_OPTIONS, ...WINDOW_OPTIONS].map((option) => option.command),
+    ...[...METRIC_OPTIONS, ...WINDOW_SHORTCUT_OPTIONS].map((option) => option.command),
   ].map((command, index) => [command, index]),
 );
 
@@ -643,7 +643,7 @@ const COMMAND_LABELS: Partial<Record<KeybindingCommand, string>> = {
 
 // Whole labels: search titles keep the encoded message, which cannot nest another one.
 const USAGE_COMMAND_LABELS: Record<
-  (typeof METRIC_OPTIONS)[number]["command"] | (typeof WINDOW_OPTIONS)[number]["command"],
+  (typeof METRIC_OPTIONS)[number]["command"] | (typeof WINDOW_SHORTCUT_OPTIONS)[number]["command"],
   string
 > = {
   "usage.cost": msg("Usage: Cost"),

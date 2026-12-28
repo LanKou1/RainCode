@@ -16,6 +16,12 @@ const HOME_LAYOUT_COPY: Record<
     label: msg({ context: "home screen layout: the original one" })`Classic`,
     description: msg("Counts on top, then a card per project."),
   },
+  umbrellas: {
+    label: msg({ context: "home screen layout: each project drawn as an umbrella" })`Umbrellas`,
+    description: msg(
+      "Each project is an umbrella with a panel per thread. Rain lands on the ones working.",
+    ),
+  },
   window: {
     label: msg({ context: "home screen layout: a display with falling rain" })`Rain window`,
     description: msg("Rain gets heavier as more agents work. Finished threads raise the water."),

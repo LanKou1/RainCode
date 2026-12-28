@@ -18,14 +18,38 @@ import type { ThreadCardMark } from "./threadListCards";
 // RainCode: the thread list's project cards, in the monsoon TE-lite look.
 
 const CARD_RADIUS = 18;
+const SHEET_RADIUS = 28;
 const TE = { fontFamily: TE_FONT_FAMILIES.regular } as const;
 const MONO = { fontFamily: TE_FONT_FAMILIES.monoRegular } as const;
 
 /** Wraps one list cell in its slice of a project card; the slices share one outline. */
 export function ThreadCardChrome(props: {
   readonly edge: "top" | "middle" | "bottom";
+  /** Full width under the umbrellas instead of a card with margins. */
+  readonly sheet?: boolean;
+  /** The sheet runs into the screen's right edge, so only its left corner is round. */
+  readonly beside?: boolean;
   readonly children: ReactNode;
 }) {
+  if (props.sheet) {
+    return (
+      <View
+        className="overflow-hidden bg-card px-1.5"
+        style={
+          props.edge === "top"
+            ? {
+                borderCurve: "continuous",
+                borderTopLeftRadius: SHEET_RADIUS,
+                borderTopRightRadius: props.beside ? 0 : SHEET_RADIUS,
+                paddingTop: 8,
+              }
+            : undefined
+        }
+      >
+        {props.children}
+      </View>
+    );
+  }
   return (
     <View
       className="mx-3 overflow-hidden border-x border-border bg-card"
@@ -89,6 +113,10 @@ export function ThreadCardHeader(props: {
   readonly large: boolean;
   /** Folds a card opened from a tile. */
   readonly onFold: (() => void) | null;
+  /** Set on the umbrellas' sheet: what the threads are up to, in place of the gauge. */
+  readonly sheetSummary?: string;
+  /** Next to the umbrella stand there is room for the title alone. */
+  readonly beside?: boolean;
 }) {
   const gt = useGT();
   const count = gt`${plural(
@@ -100,7 +128,7 @@ export function ThreadCardHeader(props: {
   )}`;
   const className = cn(
     "flex-row gap-2.5 px-3.5 pt-2.5 pb-1",
-    props.gauge ? "items-center" : "items-baseline",
+    props.gauge && !props.sheetSummary ? "items-center" : "items-baseline",
   );
   const content = (
     <>
@@ -110,13 +138,23 @@ export function ThreadCardHeader(props: {
         style={{
           fontFamily: TE_FONT_FAMILIES.semibold,
           ...(props.large
-            ? { fontSize: 32, lineHeight: 38, letterSpacing: -0.9 }
+            ? props.beside
+              ? { fontSize: 25, lineHeight: 30, letterSpacing: -0.6 }
+              : { fontSize: 32, lineHeight: 38, letterSpacing: -0.9 }
             : { fontSize: 18, lineHeight: 22, letterSpacing: -0.18 }),
         }}
       >
         {props.title}
       </Text>
-      {props.gauge ? (
+      {props.beside ? null : props.sheetSummary ? (
+        <Text
+          className="ml-auto shrink text-foreground-muted"
+          numberOfLines={1}
+          style={{ ...TE, fontSize: 13 }}
+        >
+          {props.sheetSummary}
+        </Text>
+      ) : props.gauge ? (
         <View className="ml-auto shrink-0">
           <ThreadGauge marks={props.gauge} />
         </View>
@@ -142,7 +180,7 @@ export function ThreadCardHeader(props: {
     </>
   );
   return (
-    <ThreadCardChrome edge="top">
+    <ThreadCardChrome edge="top" sheet={props.sheetSummary !== undefined} beside={props.beside}>
       {props.onFold ? (
         <Pressable
           accessibilityRole="button"
@@ -172,11 +210,12 @@ export function ThreadCardQuietToggle(props: {
   readonly count: number;
   readonly expanded: boolean;
   readonly cardEnd: boolean;
+  readonly sheet?: boolean;
   readonly onToggle: () => void;
 }) {
   const gt = useGT();
   return (
-    <ThreadCardChrome edge={props.cardEnd ? "bottom" : "middle"}>
+    <ThreadCardChrome edge={props.cardEnd ? "bottom" : "middle"} sheet={props.sheet}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: props.expanded }}

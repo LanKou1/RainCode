@@ -54,6 +54,18 @@ describe("native workspace sizing", () => {
   });
 });
 
+it("gives a portrait iPad's sidebar room for the home cards", () => {
+  const size = { width: 834, height: 1194 };
+  const nativeMetrics = {
+    ...size,
+    horizontalSizeClass: "regular" as const,
+    verticalBarEdge: "none" as const,
+    safeArea: { top: 24, bottom: 20, left: 0, right: 0 },
+    reservedRegions: [],
+  };
+  expect(deriveLayout({ ...size, nativeMetrics, nativeWorkspace: true }).listPaneWidth).toBe(334);
+});
+
 describe("width classes", () => {
   it.each([
     { width: 599, height: 900, variant: "compact" },

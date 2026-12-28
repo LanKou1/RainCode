@@ -45,6 +45,7 @@ import {
   workspaceUsesColumns,
 } from "./workspace-tabs-state";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
+import { WORKSPACE_RAIL, useWorkspaceRail } from "./workspace-rail";
 import {
   useCompactWorkspaceTabs,
   useSidebarWorkspaceTabs,
@@ -127,8 +128,10 @@ function WorkspaceRootContent() {
     />
   );
   const tab = state.tabs[settingsOpen ? "settings" : state.selectedTab];
-  const bottomClearance =
-    layout.variant === "medium" && !workspaceUsesColumns(state.selectedTab)
+  const rail = useWorkspaceRail();
+  const bottomClearance = rail
+    ? Math.max(insets.bottom, keyboardHeight) + 16
+    : layout.variant === "medium" && !workspaceUsesColumns(state.selectedTab)
       ? workspaceDockBottomClearance({ bottomInset: insets.bottom, keyboardHeight })
       : isDuoDevice(deviceType)
         ? // The column's safe area holds the Duo's search toolbar, but not the sidebar's own tab bar.
@@ -158,6 +161,16 @@ function WorkspaceRootContent() {
     <WorkspaceTabsContext value={context}>
       <View
         className={sidebarPicker ? "flex-1 bg-drawer" : "flex-1 bg-screen"}
+        // Home makes the rail's room itself, as its umbrellas stand there.
+        style={
+          rail
+            ? {
+                overflow: "hidden",
+                paddingLeft:
+                  settingsOpen || state.selectedTab !== "threads" ? WORKSPACE_RAIL.width : 0,
+              }
+            : undefined
+        }
         onLayout={releaseLaunchSplash}
       >
         <NativeStackScreenOptions

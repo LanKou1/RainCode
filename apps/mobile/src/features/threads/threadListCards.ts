@@ -7,6 +7,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-list";
 
 import type { HomeLayout } from "../../lib/homeLayout";
+import { scopedThreadKey } from "../../lib/scopedEntities";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import type { ThreadListRowItem } from "./threadList";
 
@@ -144,18 +145,16 @@ function takeLiveRow(groups: ReadonlyArray<ProjectGroup>): ThreadCardLiveItem | 
   return { type: "card-live", key: row.key, row, mark, projectTitle: group.title };
 }
 
-/** Regroups the list's rows into project cards; snoozed and settled rows fold into "quiet". */
-export function buildThreadCardItems(input: {
+interface ThreadCardSource {
   readonly items: ReadonlyArray<ThreadListRowItem>;
   readonly projectOf: (thread: EnvironmentThreadShell) => {
     readonly key: string;
     readonly title: string;
   };
-  readonly expandedQuiet: ReadonlySet<string>;
-  readonly layout: HomeLayout;
-  /** The tiles layout's projects opened from a tile into a full card. */
-  readonly openTiles: ReadonlySet<string>;
-}): ThreadCardListItem[] {
+}
+
+/** Groups rows by project, most urgent project first; snoozed and settled rows are quiet. */
+function groupRows(input: ThreadCardSource) {
   const pending: ThreadListPendingListItem<PendingNewTask>[] = [];
   const groups = new Map<string, ProjectGroup>();
   input.items.forEach((item, index) => {
@@ -185,6 +184,48 @@ export function buildThreadCardItems(input: {
     return { ...group, active, rank };
   });
   ordered.sort((a, b) => a.rank - b.rank || a.firstIndex - b.firstIndex);
+  return { pending, ordered };
+}
+
+/** One project as the umbrellas layout draws it: a mark per thread, most urgent first. */
+export interface ThreadUmbrella {
+  readonly key: string;
+  readonly title: string;
+  readonly marks: ReadonlyArray<ThreadCardMark>;
+}
+
+const groupMarks = (group: ProjectGroup): ReadonlyArray<ThreadCardMark> => [
+  ...group.active.map((entry) => entry.mark),
+  ...group.quiet.map(() => null),
+];
+
+export function buildThreadUmbrellas(input: ThreadCardSource): ReadonlyArray<ThreadUmbrella> {
+  return groupRows(input).ordered.map((group) => ({
+    key: group.key,
+    title: group.title,
+    marks: groupMarks(group),
+  }));
+}
+
+/** Regroups the list's rows into project cards; snoozed and settled rows fold into "quiet". */
+export function buildThreadCardItems(
+  input: ThreadCardSource & {
+    readonly expandedQuiet: ReadonlySet<string>;
+    readonly layout: HomeLayout;
+    /** The tiles layout's projects opened from a tile into a full card. */
+    readonly openTiles: ReadonlySet<string>;
+    /** The umbrellas layout's project in front, the only one listed. */
+    readonly frontProjectKey?: string | null;
+    /** Set beside an open thread: a folded project still lists it and its latest quiet threads. */
+    readonly beside?: { readonly openThreadKey: string | null; readonly quietLimit: number };
+  },
+): ThreadCardListItem[] {
+  const { pending, ordered: allGroups } = groupRows(input);
+  const umbrellas = input.layout === "umbrellas";
+  const { beside } = input;
+  const ordered = umbrellas
+    ? allGroups.filter((group) => group.key === input.frontProjectKey)
+    : allGroups;
 
   const result: ThreadCardListItem[] = [...pending];
   if (input.layout === "live") {
@@ -197,10 +238,7 @@ export function buildThreadCardItems(input: {
     const lead = group.active[0]?.row ?? group.quiet[0];
     // The live key can take a project's only thread.
     if (!lead) continue;
-    const gauge =
-      input.layout === "classic"
-        ? null
-        : [...group.active.map((entry) => entry.mark), ...group.quiet.map(() => null)];
+    const gauge = input.layout === "classic" ? null : groupMarks(group);
     const opened = groupIndex > 0 && input.openTiles.has(group.key);
     if (input.layout === "tiles" && gauge && groupIndex > 0 && !opened) {
       tiles.push({
@@ -223,7 +261,7 @@ export function buildThreadCardItems(input: {
         branch,
         threadCount: group.active.length + group.quiet.length,
         gauge,
-        large: input.layout === "tiles" && groupIndex === 0,
+        large: umbrellas || (input.layout === "tiles" && groupIndex === 0),
         foldProjectKey: input.layout === "tiles" && opened ? group.key : null,
       },
     ];
@@ -233,30 +271,39 @@ export function buildThreadCardItems(input: {
         key: row.key,
         row,
         mark,
-        star: index === 0 && mark === "needs-you",
+        star: (!umbrellas || beside !== undefined) && index === 0 && mark === "needs-you",
         projectBranch: branch,
         cardEnd: false,
       });
     });
-    if (expanded) {
-      for (const row of group.quiet) {
-        card.push({
-          type: "card-thread",
-          key: row.key,
-          row,
-          mark: null,
-          star: false,
-          projectBranch: branch,
-          cardEnd: false,
-        });
-      }
+    const latest = new Set(
+      beside ? group.quiet.filter((row) => !row.item.snoozed).slice(0, beside.quietLimit) : [],
+    );
+    const listed = expanded
+      ? group.quiet
+      : group.quiet.filter(
+          (row) =>
+            latest.has(row) ||
+            scopedThreadKey(row.item.thread.environmentId, row.item.thread.id) ===
+              beside?.openThreadKey,
+        );
+    for (const row of listed) {
+      card.push({
+        type: "card-thread",
+        key: row.key,
+        row,
+        mark: null,
+        star: false,
+        projectBranch: branch,
+        cardEnd: false,
+      });
     }
-    if (group.quiet.length > 0) {
+    if (expanded ? group.quiet.length > latest.size : listed.length < group.quiet.length) {
       card.push({
         type: "card-quiet",
         key: `card-quiet:${group.key}`,
         projectKey: group.key,
-        count: group.quiet.length,
+        count: expanded ? group.quiet.length : group.quiet.length - listed.length,
         expanded,
         cardEnd: false,
       });

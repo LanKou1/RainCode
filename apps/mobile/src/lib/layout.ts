@@ -167,7 +167,8 @@ export function deriveLayout(input: {
       (input.nativeWorkspace === true && variant === "medium"
         ? 350
         : clamp(
-            Math.round(width * 0.32),
+            // RainCode: a portrait iPad's sidebar gets room for the cards the phone draws.
+            Math.round(width * (input.nativeWorkspace && metrics?.hasHinge !== true ? 0.4 : 0.32)),
             SPLIT_SIDEBAR_MIN_WIDTH,
             SPLIT_SIDEBAR_DEFAULT_MAX_WIDTH,
           )),

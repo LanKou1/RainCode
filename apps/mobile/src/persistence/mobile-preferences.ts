@@ -25,6 +25,7 @@ import {
 } from "@t3tools/client-runtime/host-pressure-dismissals";
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import { isHomeLayout, type HomeLayout } from "../lib/homeLayout";
+import { UMBRELLA_COLORS } from "../lib/umbrellaColors";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
@@ -150,6 +151,10 @@ export interface Preferences {
   readonly themeMode?: MobileThemeMode;
   readonly androidNavigationStyle?: AndroidNavigationStyle;
   readonly homeLayout?: HomeLayout;
+  /** RainCode: each project's umbrella color, by its place in UMBRELLA_COLORS. */
+  readonly umbrellaColors?: Readonly<Record<string, number>>;
+  /** RainCode: the iPad sidebar shows only its umbrellas beside an open thread. */
+  readonly threadListFolded?: boolean;
   readonly baseFontSize?: number;
   readonly fontId?: MobileFontId;
   readonly monoFontId?: MobileMonoFontId;
@@ -285,6 +290,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     themeMode?: MobileThemeMode;
     androidNavigationStyle?: AndroidNavigationStyle;
     homeLayout?: HomeLayout;
+    umbrellaColors?: Readonly<Record<string, number>>;
+    threadListFolded?: boolean;
     baseFontSize?: number;
     fontId?: MobileFontId;
     monoFontId?: MobileMonoFontId;
@@ -413,6 +420,16 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     preferences.androidNavigationStyle = parsed.androidNavigationStyle;
   }
   if (isHomeLayout(parsed.homeLayout)) preferences.homeLayout = parsed.homeLayout;
+  if (parsed.umbrellaColors && typeof parsed.umbrellaColors === "object") {
+    preferences.umbrellaColors = Object.fromEntries(
+      Object.entries(parsed.umbrellaColors).filter(
+        ([, index]) => typeof index === "number" && index in UMBRELLA_COLORS,
+      ),
+    );
+  }
+  if (typeof parsed.threadListFolded === "boolean") {
+    preferences.threadListFolded = parsed.threadListFolded;
+  }
   if (typeof parsed.baseFontSize === "number") preferences.baseFontSize = parsed.baseFontSize;
   if (parsed.fontId === "system" || parsed.fontId === "dm-sans") preferences.fontId = parsed.fontId;
   if (parsed.monoFontId === "system" || parsed.monoFontId === "meslo") {

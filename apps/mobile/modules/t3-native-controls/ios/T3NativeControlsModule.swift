@@ -60,6 +60,10 @@ public final class T3NativeControlsModule: Module {
       ViewName("ScrollEdgeBleed")
     }
 
+    AsyncFunction("animateSidebarWidth") { (width: Double) in
+      T3SidebarWidth.animate(to: width)
+    }.runOnQueue(.main)
+
     AsyncFunction("generateDpopKey") { T3DpopKeys.generate() }
 
     AsyncFunction("dpopKeyMatches") { (privateKey: Data, publicKey: Data) in
@@ -409,5 +413,45 @@ public final class T3NativeControlsModule: Module {
       presenter: presenter,
       promise: promise
     )
+  }
+}
+
+/// RainCode: slides the split on screen to a new sidebar width. UIKit applies a changed column
+/// width at once unless it is laid out inside an animation, and React sets it outside of one.
+enum T3SidebarWidth {
+  static func animate(to width: CGFloat) {
+    guard let split = shownSplit(), !split.isCollapsed else { return }
+    let apply = {
+      // Widen the limits before crossing them, so the minimum never passes the maximum.
+      if width < split.maximumPrimaryColumnWidth {
+        split.minimumPrimaryColumnWidth = width
+        split.maximumPrimaryColumnWidth = width
+      } else {
+        split.maximumPrimaryColumnWidth = width
+        split.minimumPrimaryColumnWidth = width
+      }
+      split.preferredPrimaryColumnWidth = width
+      split.view.setNeedsLayout()
+      split.view.layoutIfNeeded()
+    }
+    if UIAccessibility.isReduceMotionEnabled { return apply() }
+    split.view.layoutIfNeeded()
+    UIView.animate(
+      withDuration: 0.42, delay: 0, usingSpringWithDamping: 0.9, initialSpringVelocity: 0,
+      options: [.beginFromCurrentState, .allowUserInteraction], animations: apply)
+  }
+
+  /// Every workspace tab keeps a split of its own, and only the shown one is in a window.
+  private static func shownSplit() -> UISplitViewController? {
+    var queue = UIApplication.shared.connectedScenes
+      .compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController }
+    while !queue.isEmpty {
+      let controller = queue.removeFirst()
+      if let split = controller as? UISplitViewController, split.viewIfLoaded?.window != nil {
+        return split
+      }
+      queue.append(contentsOf: controller.children)
+    }
+    return nil
   }
 }

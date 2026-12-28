@@ -2,9 +2,11 @@ import { buildThreadListRowItems } from "@t3tools/client-runtime/state/thread-li
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 
+import { scopedThreadKey } from "../../lib/scopedEntities";
+import { assignUmbrellaColors } from "../../lib/umbrellaColors";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
 import { makeThreadShellFixture } from "../../test-fixtures";
-import { buildThreadCardItems } from "./threadListCards";
+import { buildThreadCardItems, buildThreadUmbrellas } from "./threadListCards";
 
 function rows(
   threads: ReadonlyArray<{
@@ -149,4 +151,67 @@ it("keeps the lead project whole, tiles the rest beside today and opens a tapped
 
   expect(shape(new Set())).toEqual(["card:beta", "alpha+gamma", "today"]);
   expect(shape(new Set(["alpha"]))).toEqual(["card:beta", "card:alpha", "gamma+today"]);
+});
+
+it("draws every project as an umbrella and lists only the one in front", () => {
+  const items = rows([
+    { id: "a1", project: "alpha", running: true },
+    { id: "a2", project: "alpha", slim: true },
+    { id: "b1", project: "beta" },
+    { id: "b2", project: "beta", approval: true },
+  ]);
+
+  expect(buildThreadUmbrellas({ items, projectOf })).toEqual([
+    { key: "beta", title: "beta", marks: ["needs-you", null] },
+    { key: "alpha", title: "alpha", marks: ["working", null] },
+  ]);
+  const cards = buildThreadCardItems({
+    items,
+    projectOf,
+    expandedQuiet: new Set(),
+    openTiles: new Set(),
+    layout: "umbrellas",
+    frontProjectKey: "alpha",
+  });
+  expect(
+    cards.map((item) => (item.type === "card-thread" ? item.row.item.thread.id : item.type)),
+  ).toEqual(["card-header", "a1", "card-quiet"]);
+});
+
+it("beside an open thread, lists it and the latest quiet ones and folds the rest", () => {
+  const items = rows([
+    { id: "a1", project: "alpha", approval: true },
+    { id: "q1", project: "alpha", slim: true },
+    { id: "q2", project: "alpha", slim: true },
+    { id: "q3", project: "alpha", slim: true },
+  ]);
+  const open = items.at(-1)!;
+  if (open.type !== "list-thread") throw new Error("expected a thread row");
+  const { environmentId, id } = open.item.thread;
+  const cards = buildThreadCardItems({
+    items,
+    projectOf,
+    expandedQuiet: new Set(),
+    openTiles: new Set(),
+    layout: "umbrellas",
+    frontProjectKey: "alpha",
+    beside: { openThreadKey: scopedThreadKey(environmentId, id), quietLimit: 1 },
+  });
+  expect(
+    cards.map((item) => (item.type === "card-thread" ? item.row.item.thread.id : item.type)),
+  ).toEqual(["card-header", "a1", "q1", "q3", "card-quiet"]);
+  expect(cards[1]).toMatchObject({ star: true });
+  expect(cards.at(-1)).toMatchObject({ count: 1 });
+});
+
+it("keeps saved umbrella colors and gives new projects unused ones", () => {
+  const saved = { alpha: 1, gone: 0 };
+  expect(assignUmbrellaColors(saved, ["alpha"])).toBe(saved);
+  expect(assignUmbrellaColors(saved, ["beta", "alpha", "gamma"])).toEqual({
+    ...saved,
+    beta: 2,
+    gamma: 3,
+  });
+  const full = assignUmbrellaColors({}, ["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  expect(full["9"]).toBe(0);
 });

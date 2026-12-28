@@ -7,12 +7,13 @@ import { useRainStep } from "./rain-step";
 const FALL_STEPS = 14;
 const DROPS = [0, 1 / 3, 2 / 3] as const;
 
-export function ThreadDrizzle() {
+/** `color` replaces the primary ink, for a row under its project's umbrella. */
+export function ThreadDrizzle(props: { readonly color?: string }) {
   const step = useRainStep({ stepMs: 82, steps: FALL_STEPS, still: 3 });
   return (
     <View className="h-[15px] w-[13px] overflow-hidden">
       {DROPS.map((offset, index) => (
-        <Drop key={offset} step={step} offset={offset} left={2 + index * 4} />
+        <Drop key={offset} step={step} offset={offset} left={2 + index * 4} color={props.color} />
       ))}
     </View>
   );
@@ -22,6 +23,7 @@ function Drop(props: {
   readonly step: Animated.Value;
   readonly offset: number;
   readonly left: number;
+  readonly color?: string;
 }) {
   const fall = Animated.modulo(
     Animated.add(Animated.divide(props.step, FALL_STEPS), props.offset),
@@ -41,7 +43,10 @@ function Drop(props: {
         ],
       }}
     >
-      <View className="h-[7px] w-[2px] rounded-full bg-primary-text" />
+      <View
+        className="h-[7px] w-[2px] rounded-full bg-primary-text"
+        style={props.color ? { backgroundColor: props.color } : undefined}
+      />
     </Animated.View>
   );
 }

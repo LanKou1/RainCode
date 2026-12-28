@@ -14,11 +14,13 @@ import { useContentTopInset } from "../../components/ui/useBarInset";
 import { usePaneRole } from "../../components/ui/Pane";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { RecentSearchList } from "./RecentSearchList";
+import { useThreadListMotion } from "./useThreadListMotion";
 import { useActiveNewTask } from "../../state/active-new-task";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import type { ThreadMoveDestination } from "../threads/threadOrder";
 import type { LegendListRef, LegendListState } from "@legendapp/list/react-native";
 import { AnimatedLegendList } from "@legendapp/list/reanimated";
+import Animated, { FadeInLeft } from "react-native-reanimated";
 import { THREAD_LIST_ROW_LAYOUT } from "../threads/threadListAnimations";
 import {
   type EnvironmentProject,
@@ -65,6 +67,14 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { FloatingActionButton } from "../../components/ui/FloatingActionButton";
 import type { WorkspaceEnvironment, WorkspaceState } from "../../state/workspaceModel";
 import { useSavedEnvironmentLabels } from "../../state/use-remote-environment-registry";
+import { nativeSidebarColumnWidth } from "../../lib/layout";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { useEnabledNavigationTabs } from "../layout/workspace/navigation-tabs";
+import {
+  WORKSPACE_RAIL,
+  useWorkspaceRail,
+  workspaceRailDockClearance,
+} from "../layout/workspace/workspace-rail";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import {
   NativePrimaryColumnContext,
@@ -89,14 +99,25 @@ import {
   ThreadCardChrome,
   ThreadCardHeader,
   ThreadCardQuietToggle,
+  ThreadCardScopeMenu,
   ThreadCardSummaryDisplay,
   ThreadCardTally,
 } from "../threads/thread-list-cards";
-import { homeLayoutAtom } from "../../state/preferences";
+import { homeLayoutAtom, saveMobilePreferences, umbrellaColorsAtom } from "../../state/preferences";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { useAppActive } from "../../lib/appState";
+import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import { assignUmbrellaColors, umbrellaColorAt } from "../../lib/umbrellaColors";
+import {
+  ThreadUmbrellas,
+  ThreadUmbrellaStand,
+  useThreadMarksSummary,
+} from "../threads/ThreadUmbrellas";
 import { RainWindow } from "../threads/RainWindow";
 import { ThreadCardTileRow } from "../threads/ThreadCardTiles";
 import {
   buildThreadCardItems,
+  buildThreadUmbrellas,
   threadCardItemsAreEqual,
   threadCardSummary,
   type ThreadCardListItem,
@@ -225,6 +246,8 @@ interface HomeScreenProps {
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
+/** Quiet threads a project lists beside an open one before the rest fold away. */
+const BESIDE_QUIET_LIMIT = 8;
 
 type HomeListItem = ThreadListRowItem | ThreadListShelfSpacerItem | ThreadCardListItem;
 const isCardItem = (
@@ -315,7 +338,21 @@ export function HomeScreen(props: HomeScreenProps) {
   const activeNewTask = useActiveNewTask();
   const sidebarRowThreadKey = useSidebarRowThreadKey(primaryColumn?.selectedThreadKey ?? null);
   const selectedThreadKey = activeNewTask ? null : sidebarRowThreadKey;
-  const fullSwipeWidth = primaryColumn && columnMetrics ? columnMetrics.width - 20 : undefined;
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const rail = useWorkspaceRail() && sidebarSurface;
+  const railTabCount = useEnabledNavigationTabs().slice(0, 4).length + 1;
+  const folded = primaryColumn?.threadList === "folded";
+  // The list keeps one width as it folds and waits past the column's edge, so it never re-wraps.
+  const containerStyle = rail
+    ? {
+        paddingLeft: WORKSPACE_RAIL.width,
+        width: primaryColumn?.threadList ? nativeSidebarColumnWidth(layout) : undefined,
+      }
+    : undefined;
+  const fullSwipeWidth =
+    primaryColumn && columnMetrics
+      ? columnMetrics.width - 20 - (rail ? WORKSPACE_RAIL.width : 0)
+      : undefined;
   const queuedThreadKeys = useQueuedThreadKeys();
   const openSwipeableRef = useRef<SwipeableMethods | null>(null);
   const homeScrollGesture = useNativeGesture();
@@ -535,8 +572,10 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedThreadKey,
   });
   const now = useThreadListNow(props.threads);
-  // RainCode: project cards everywhere but search results and the iPad sidebar.
-  const cardsMode = !hasSearchQuery && !sidebarSurface;
+  // RainCode: project cards everywhere but search results. The iPad sidebar draws them as the
+  // phone does; only its plain search rows take the sidebar's own insets and colors.
+  const cardsMode = !hasSearchQuery;
+  const plainSidebar = sidebarSurface && !cardsMode;
   const [expandedQuietProjects, setExpandedQuietProjects] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -629,21 +668,86 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedThreadKey,
     toggledGroupKeys,
   });
+  const cardSource = {
+    items: threadListItems,
+    projectOf: (thread: EnvironmentThreadShell) => {
+      const key = scopedProjectKey(thread.environmentId, thread.projectId);
+      return {
+        key,
+        // A card names its own project, so two checkouts of one repository read apart.
+        title: projectByKey.get(key)?.title ?? projectDisplayNameByKey.get(key) ?? thread.projectId,
+      };
+    },
+  };
+  const umbrellas =
+    cardsMode && homeLayout === "umbrellas" ? buildThreadUmbrellas(cardSource) : null;
+  // The project in front. One that needs you takes the front until you touch the screen.
+  const [front, setFront] = useState<{ readonly key: string | null; readonly held: boolean }>({
+    key: null,
+    held: false,
+  });
+  const appActive = useAppActive();
+  // Beside an open thread the iPad's umbrellas fold into a stand. It follows the thread you open
+  // and otherwise holds still: something urgent elsewhere shows on its umbrella instead.
+  const beside = umbrellas !== null && primaryColumn?.threadList !== undefined;
+  const openThread =
+    beside && selectedThreadKey !== null
+      ? props.threads.find(
+          (thread) => scopedThreadKey(thread.environmentId, thread.id) === selectedThreadKey,
+        )
+      : undefined;
+  const openThreadKey = openThread ? selectedThreadKey : null;
+  const [followedThreadKey, setFollowedThreadKey] = useState<string | null>(null);
+  const mostUrgent = umbrellas?.[0];
+  const frontUmbrella =
+    !beside && !front.held && mostUrgent?.marks[0] === "needs-you"
+      ? mostUrgent
+      : (umbrellas?.find((umbrella) => umbrella.key === front.key) ?? mostUrgent);
+  const frontHeld = front.held && appActive;
+  if (openThreadKey !== followedThreadKey) {
+    setFollowedThreadKey(openThreadKey);
+    if (openThread) setFront({ key: cardSource.projectOf(openThread).key, held: true });
+  } else if (frontUmbrella && (frontUmbrella.key !== front.key || frontHeld !== front.held)) {
+    setFront({ key: frontUmbrella.key, held: frontHeld });
+  }
+  const { themeAppearance } = useAppearancePreferences();
+  const savedUmbrellaColors = useAtomValue(umbrellaColorsAtom);
+  const savePreferences = useAtomCommand(saveMobilePreferences);
+  const oldestUmbrellas = [...(umbrellas ?? [])].sort((a, b) =>
+    (projectByKey.get(a.key)?.createdAt ?? "").localeCompare(
+      projectByKey.get(b.key)?.createdAt ?? "",
+    ),
+  );
+  const standUmbrellas = [...oldestUmbrellas].reverse();
+  const threadListMotion = useThreadListMotion({
+    folded: beside && folded,
+    front:
+      beside && frontUmbrella
+        ? { key: frontUmbrella.key, place: standUmbrellas.indexOf(frontUmbrella) }
+        : null,
+  });
+  const umbrellaColors = assignUmbrellaColors(
+    savedUmbrellaColors ?? {},
+    oldestUmbrellas.map((umbrella) => umbrella.key),
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- writes colors new projects took to device storage, so each keeps its own
+  useEffect(() => {
+    if (savedUmbrellaColors !== null && umbrellaColors !== savedUmbrellaColors) {
+      void savePreferences({ umbrellaColors });
+    }
+  }, [savePreferences, savedUmbrellaColors, umbrellaColors]);
+  const umbrellaColorOf = (projectKey: string) =>
+    umbrellaColorAt(umbrellaColors[projectKey], themeAppearance === "dark");
+  const frontColor = frontUmbrella ? umbrellaColorOf(frontUmbrella.key) : undefined;
+  const summarizeMarks = useThreadMarksSummary();
   const cardItems = cardsMode
     ? buildThreadCardItems({
-        items: threadListItems,
-        projectOf: (thread) => {
-          const key = scopedProjectKey(thread.environmentId, thread.projectId);
-          return {
-            key,
-            // A card names its own project, so two checkouts of one repository read apart.
-            title:
-              projectByKey.get(key)?.title ?? projectDisplayNameByKey.get(key) ?? thread.projectId,
-          };
-        },
+        ...cardSource,
+        frontProjectKey: frontUmbrella?.key ?? null,
         expandedQuiet: expandedQuietProjects,
         layout: homeLayout,
         openTiles: openTileProjects,
+        ...(beside ? { beside: { openThreadKey, quietLimit: BESIDE_QUIET_LIMIT } } : {}),
       })
     : null;
   // Called as `props.onSelectThread(...)`, the compiler would cache this handler on the whole
@@ -743,8 +847,17 @@ export function HomeScreen(props: HomeScreenProps) {
     scopedProjectGroup?.key ?? null,
     () => listRef.current?.getState(),
   );
+  // RainCode: number shortcuts follow the cards on screen, not the list they were grouped from.
+  const jumpItems: ReadonlyArray<ThreadListRowItem> =
+    cardItems?.flatMap((item): ReadonlyArray<ThreadListRowItem> =>
+      item.type === "card-thread" || item.type === "card-live"
+        ? [item.row]
+        : item.type === "list-pending"
+          ? [item]
+          : [],
+    ) ?? threadListItems;
   const jumpHintByKey = useThreadJumpShortcuts(
-    threadListItems,
+    jumpItems,
     props.visible && tabActive,
     selectThread,
     props.onSelectPendingTask,
@@ -780,6 +893,8 @@ export function HomeScreen(props: HomeScreenProps) {
           gauge={item.gauge}
           large={item.large}
           onFold={foldProjectKey === null ? null : () => setTileOpen(foldProjectKey, false)}
+          sheetSummary={frontUmbrella ? summarizeMarks(frontUmbrella.marks, 5) : undefined}
+          beside={beside}
         />
       );
     }
@@ -821,13 +936,14 @@ export function HomeScreen(props: HomeScreenProps) {
           count={item.count}
           expanded={item.expanded}
           cardEnd={item.cardEnd}
+          sheet={umbrellas !== null}
           onToggle={() => toggleQuietProject(item.projectKey)}
         />
       );
     }
     if (item.type === "card-thread") {
       return (
-        <ThreadCardChrome edge={item.cardEnd ? "bottom" : "middle"}>
+        <ThreadCardChrome edge={item.cardEnd ? "bottom" : "middle"} sheet={umbrellas !== null}>
           {renderItem(
             { item: { ...item.row, showTrailingDivider: false } },
             { mark: item.mark, star: item.star, projectBranch: item.projectBranch },
@@ -876,7 +992,7 @@ export function HomeScreen(props: HomeScreenProps) {
       );
       return (
         <ThreadListPendingRow
-          pane={sidebarSurface ? "sidebar" : "screen"}
+          pane={plainSidebar ? "sidebar" : "screen"}
           pendingTask={item.pendingTask}
           rowLayout={rowLayout}
           selected={
@@ -929,7 +1045,7 @@ export function HomeScreen(props: HomeScreenProps) {
           newThreadDestinations={groupDestinationsOf(item.heading.group.id)}
           onNewThreadInGroup={props.onNewThreadInGroup}
           onToggle={toggleThreadGroup}
-          pane={sidebarSurface ? "sidebar" : "screen"}
+          pane={plainSidebar ? "sidebar" : "screen"}
         />
       );
     }
@@ -945,7 +1061,7 @@ export function HomeScreen(props: HomeScreenProps) {
         onNewThreadInProject,
         onToggle: toggleProjectFolder,
         onToggleShowAll: toggleProjectFolderShowAll,
-        pane: sidebarSurface ? "sidebar" : "screen",
+        pane: plainSidebar ? "sidebar" : "screen",
       });
     }
     if (item.type === "list-working-shelf") {
@@ -955,7 +1071,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleWorkingShelf}
-          pane={sidebarSurface ? "sidebar" : "screen"}
+          pane={plainSidebar ? "sidebar" : "screen"}
         />
       );
     }
@@ -966,7 +1082,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleSnoozedShelf}
-          pane={sidebarSurface ? "sidebar" : "screen"}
+          pane={plainSidebar ? "sidebar" : "screen"}
         />
       );
     }
@@ -977,7 +1093,7 @@ export function HomeScreen(props: HomeScreenProps) {
           disabled={item.disabled}
           expanded={item.expanded}
           onToggle={toggleSettledShelf}
-          pane={sidebarSurface ? "sidebar" : "screen"}
+          pane={plainSidebar ? "sidebar" : "screen"}
         />
       );
     }
@@ -997,7 +1113,7 @@ export function HomeScreen(props: HomeScreenProps) {
       <ThreadListRow
         threadSwipes={threadSwipes}
         rowLayout={rowLayout}
-        pane={sidebarSurface ? "sidebar" : "screen"}
+        pane={plainSidebar ? "sidebar" : "screen"}
         selected={threadKey === selectedThreadKey}
         selectionMode={selectionMode}
         multiSelected={selectedThreadKeys.has(threadKey)}
@@ -1078,6 +1194,8 @@ export function HomeScreen(props: HomeScreenProps) {
         onSwipeableClose={handleSwipeableClose}
         onSwipeableWillOpen={handleSwipeableWillOpen}
         simultaneousSwipeGesture={homeScrollGesture}
+        umbrella={frontColor}
+        beside={beside}
         activationKey={item.key}
       />
     );
@@ -1114,6 +1232,9 @@ export function HomeScreen(props: HomeScreenProps) {
     expandedQuietProjects,
     threadSwipes,
     summary,
+    frontUmbrella,
+    frontColor,
+    beside,
   };
 
   // A hidden list gets no layout, so it never reports its rows as laid out.
@@ -1140,7 +1261,7 @@ export function HomeScreen(props: HomeScreenProps) {
     props.projects.length,
     m,
   );
-  const bottomNotice = (
+  const bottomNotice = folded ? null : (
     <ThreadUndoNotice
       visible={props.visible}
       onOpenThread={props.onOpenThread}
@@ -1167,7 +1288,7 @@ export function HomeScreen(props: HomeScreenProps) {
 
   if (!hasAnyThreads) {
     return (
-      <View className={containerClassName}>
+      <View className={containerClassName} style={containerStyle}>
         <ScreenContent surface={sidebarSurface ? "drawer" : "screen"}>
           <View className="flex-1">
             <View
@@ -1273,7 +1394,22 @@ export function HomeScreen(props: HomeScreenProps) {
           }
         />
       ) : null}
-      {!cardsMode ? null : homeLayout === "window" ? (
+      {!cardsMode ? null : beside ? (
+        // The stand picks the project, so the filter shows only when it hides or could narrow some.
+        cardScope && (cardScope.filtered || props.environments.length > 1) ? (
+          <View className="flex-row px-4 pt-1 pb-3">
+            <ThreadCardScopeMenu scope={cardScope} onGround />
+          </View>
+        ) : null
+      ) : umbrellas && frontUmbrella ? (
+        <ThreadUmbrellas
+          umbrellas={umbrellas}
+          frontKey={frontUmbrella.key}
+          colorOf={umbrellaColorOf}
+          onFront={(key) => setFront({ key, held: true })}
+          scope={cardScope}
+        />
+      ) : homeLayout === "window" ? (
         <RainWindow {...summary} scope={cardScope} />
       ) : homeLayout === "tiles" || cardItems?.some((item) => item.type === "card-live") ? (
         <ThreadCardTally {...summary} scope={cardScope} />
@@ -1325,7 +1461,7 @@ export function HomeScreen(props: HomeScreenProps) {
 
   if (Platform.OS === "android" && threadListItems.length === 0) {
     return (
-      <View className={containerClassName}>
+      <View className={containerClassName} style={containerStyle}>
         <ScreenContent surface="screen">
           <View className="flex-1">
             <View
@@ -1343,11 +1479,13 @@ export function HomeScreen(props: HomeScreenProps) {
   }
 
   return (
-    <View className={containerClassName}>
+    <View className={containerClassName} style={containerStyle}>
       <ScreenContent surface="screen">
-        <View
+        <Animated.View
           ref={bindContainer}
+          accessibilityElementsHidden={folded}
           className={cn("flex-1", Platform.OS !== "android" && contentBackground)}
+          style={beside ? threadListMotion : undefined}
         >
           <SwipeableScrollGateProvider enabled={swipeEnabled} activation={swipeRowActivation}>
             <GestureDetector gesture={homeScrollGesture}>
@@ -1360,7 +1498,10 @@ export function HomeScreen(props: HomeScreenProps) {
                   shelfAnchor.sync();
                   activateVisibleRows(homeListItems);
                 }}
-                onTouchStart={(event) => trackListTouches(event, true)}
+                onTouchStart={(event) => {
+                  trackListTouches(event, true);
+                  if (umbrellas && !front.held) setFront({ key: front.key, held: true });
+                }}
                 onTouchEnd={(event) => trackListTouches(event, false)}
                 onTouchCancel={(event) => trackListTouches(event, false)}
                 renderScrollComponent={Platform.OS === "ios" ? renderHomeScrollView : undefined}
@@ -1386,7 +1527,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 ListFooterComponent={
                   !cardsMode && settledShelfExpanded && threadListLayout.hiddenSettledCount > 0 ? (
                     <ThreadListShowMoreRow
-                      pane={sidebarSurface ? "sidebar" : "screen"}
+                      pane={plainSidebar ? "sidebar" : "screen"}
                       hiddenCount={threadListLayout.hiddenSettledCount}
                       {...(olderSettledShelf.loading
                         ? { state: "loading" as const }
@@ -1397,6 +1538,11 @@ export function HomeScreen(props: HomeScreenProps) {
                         showMoreOlderSettled(olderSettledShelf, olderSettledFailed, showMoreSettled)
                       }
                     />
+                  ) : frontUmbrella ? (
+                    // Carries the umbrellas' sheet to the bottom of the screen, past a short list.
+                    <View className="h-0">
+                      <View className="absolute inset-x-0 top-0 h-[1600px] bg-card" />
+                    </View>
                   ) : null
                 }
                 // Rows inset their own content, so the card needs the same inset to clear the edges.
@@ -1420,17 +1566,41 @@ export function HomeScreen(props: HomeScreenProps) {
                 scrollEventThrottle={16}
                 contentContainerStyle={{
                   paddingLeft:
-                    (contentSideInsets?.left ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
+                    (contentSideInsets?.left ?? 0) + (plainSidebar ? 8 : 0) + androidListGutter,
                   paddingRight:
-                    (contentSideInsets?.right ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
+                    (contentSideInsets?.right ?? 0) + (plainSidebar ? 8 : 0) + androidListGutter,
                   paddingBottom: listPaddingBottom,
                 }}
               />
             </GestureDetector>
           </SwipeableScrollGateProvider>
           {recentSearchesOverlay}
-        </View>
+        </Animated.View>
       </ScreenContent>
+      {beside && frontUmbrella ? (
+        <Animated.View
+          entering={FadeInLeft.duration(260)}
+          className="absolute left-0"
+          style={{
+            top: contentTopInset,
+            bottom: workspaceRailDockClearance(railTabCount, insets.bottom) + 12,
+            width: WORKSPACE_RAIL.width,
+          }}
+        >
+          <ThreadUmbrellaStand
+            umbrellas={standUmbrellas}
+            frontKey={frontUmbrella.key}
+            colorOf={umbrellaColorOf}
+            listOpen={!folded}
+            onPress={(key) => {
+              setFront({ key, held: true });
+              if (folded || key === frontUmbrella.key) {
+                void savePreferences({ threadListFolded: !folded });
+              }
+            }}
+          />
+        </Animated.View>
+      ) : null}
       {bottomNotice}
     </View>
   );

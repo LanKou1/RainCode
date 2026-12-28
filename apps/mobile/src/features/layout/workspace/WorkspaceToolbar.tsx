@@ -22,6 +22,8 @@ import { shouldRestoreNativeSearch } from "./workspace-tabs-state";
 import { useFloatingWorkspaceTabs, useSidebarWorkspaceTabs } from "./useSystemWorkspaceTabBar";
 import { WorkspaceTabToolbarButtons } from "./WorkspaceSectionToolbar";
 import { useWorkspaceCompose } from "./useWorkspaceCompose";
+import { saveMobilePreferences } from "../../../state/preferences";
+import { useAtomCommand } from "../../../state/use-atom-command";
 import { useRememberThreadSearch } from "../../home/useThreadSearchHistory";
 import { useOpenPullRequestReference } from "../../pull-requests/useOpenPullRequestReference";
 
@@ -74,9 +76,14 @@ export function WorkspaceToolbar(props: {
   const primaryColumn = use(NativePrimaryColumnContext);
   // UIKit hosts integrated search outside the sidebar's sliding content.
   // Mount it after native appearance so it cannot precede the pane's reveal.
-  const searchVisible = foldedSearch
-    ? tab.searchMode !== "resting"
-    : deviceType !== "duo-unfolded" || primaryColumn?.presented !== false;
+  const threadList = primaryColumn?.threadList;
+  const savePreferences = useAtomCommand(saveMobilePreferences);
+  const searchVisible =
+    threadList === "folded"
+      ? false
+      : foldedSearch
+        ? tab.searchMode !== "resting"
+        : deviceType !== "duo-unfolded" || primaryColumn?.presented !== false;
   const enterSearch = useCallback(() => {
     workspace.dispatch({
       type: "scroll",
@@ -96,7 +103,7 @@ export function WorkspaceToolbar(props: {
   }, [selectedTab, tab.query]);
   const focusSearch = () => {
     if (!isTabActive(selectedTab)) return false;
-    if (duoSearch || !NATIVE_LIQUID_GLASS_SUPPORTED) enterSearch();
+    if (duoSearch || !NATIVE_LIQUID_GLASS_SUPPORTED || threadList === "folded") enterSearch();
     searchRef.current?.focus();
     return true;
   };
@@ -186,7 +193,7 @@ export function WorkspaceToolbar(props: {
   return (
     <>
       <NativeStackScreenOptions
-        optionsVersion={[selectedTab, tab.searchMode]}
+        optionsVersion={[selectedTab, tab.searchMode, threadList]}
         listeners={{ transitionEnd: restoreSearch }}
         options={{
           // Without Liquid Glass, Settings keeps its search field out instead of a search button,
@@ -252,6 +259,17 @@ export function WorkspaceToolbar(props: {
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {nativeToolbarCompose ? composeButton : null}
           {headerComposeButton}
+          {threadList && tab.searchMode === "resting" ? (
+            <Toolbar.Button
+              identifier="workspace-thread-list"
+              accessibilityLabel={
+                threadList === "folded" ? gt`Show thread list` : gt`Hide thread list`
+              }
+              icon="sidebar.left"
+              onPress={() => void savePreferences({ threadListFolded: threadList === "open" })}
+              separateBackground
+            />
+          ) : null}
           {NATIVE_LIQUID_GLASS_SUPPORTED ? null : (
             <Toolbar.Button
               accessibilityLabel={searchLabel}

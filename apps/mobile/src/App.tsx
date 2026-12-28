@@ -39,6 +39,7 @@ import {
   pruneIncomingShareImports,
   startIncomingShareInbox,
 } from "./features/sharing/IncomingShareProvider";
+import { installDirectPush } from "./features/agent-awareness/directPush";
 import {
   installAgentNotificationNavigation,
   setAgentNotificationPathname,
@@ -294,6 +295,7 @@ const appServiceDisposers = [
   installComposerAttachmentUploads(),
   startIncomingShareInbox(),
   installAgentNotificationNavigation(linkToAppPath),
+  installDirectPush(),
   installAppShortcuts(linkToAppPath),
   installAppUpdateChecks(),
   installStoreUpdateChecks(),

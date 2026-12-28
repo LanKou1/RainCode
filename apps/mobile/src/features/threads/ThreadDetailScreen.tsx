@@ -719,15 +719,6 @@ function ThreadDetailBody(
   // each frame would re-render the whole screen for the length of the animation.
   const composerHeightSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
   const liveComposerHeight = useSharedValue(0);
-  const handleComposerHeightChange = (height: number) => {
-    liveComposerHeight.set(height);
-    setComposerHeight((current) => current ?? height);
-    if (composerHeightSettle.current !== null) clearTimeout(composerHeightSettle.current);
-    composerHeightSettle.current = setTimeout(() => {
-      composerHeightSettle.current = null;
-      setComposerHeight(height);
-    }, COMPOSER_HEIGHT_SETTLE_MS);
-  };
   const [anchorMessageId, setAnchorMessageId] = useState<MessageId | null>(null);
   const [isAtEnd, setIsAtEnd] = useState(true);
   const [sendingWithKeyboard, setSendingWithKeyboard] = useState(false);
@@ -1352,20 +1343,32 @@ function ThreadDetailBody(
   // A send keeps the JS thread busy, so the composer's layout events arrive late, and the feed
   // caught up on its collapse in one jump after the keyboard had closed. Follow the editor row's
   // animated height on the UI thread instead; it leads the measured layout by a frame.
-  const measureComposerOverlay = () => {
+  const measureComposerOverlay = (settled: boolean) => {
     "worklet";
     const overlay = measure(composerOverlayRef);
     if (overlay === null) return;
-    const row = measure(composerRowRef);
     const rowHeight = composerRowHeight.get();
+    const row = settled || rowHeight === null ? null : measure(composerRowRef);
     contentInsetEndAdjustment.set(
       overlay.height + (row === null || rowHeight === null ? 0 : rowHeight - row.height),
     );
   };
+  const handleComposerHeightChange = (height: number) => {
+    liveComposerHeight.set(height);
+    setComposerHeight((current) => current ?? height);
+    if (composerHeightSettle.current !== null) clearTimeout(composerHeightSettle.current);
+    composerHeightSettle.current = setTimeout(() => {
+      composerHeightSettle.current = null;
+      setComposerHeight(height);
+      // A lead taken across two layouts would otherwise stay, leaving the feed's end under the composer.
+      if (!questionInFlow) scheduleOnUI(measureComposerOverlay, true);
+    }, COMPOSER_HEIGHT_SETTLE_MS);
+  };
   useAnimatedReaction(
     () => composerRowHeight.get(),
     (height, previous) => {
-      if (!questionInFlow && previous !== null && height !== previous) measureComposerOverlay();
+      if (!questionInFlow && previous !== null && height !== previous)
+        measureComposerOverlay(false);
     },
     [questionInFlow],
   );
@@ -1405,7 +1408,7 @@ function ThreadDetailBody(
   const usageLimitsOpen = usageLimitsReport !== null && activeUserInputRequestId === null;
   const [usageLimitsLayout, setUsageLimitsLayout] = useState({ overlay: 0, panel: 0 });
   const handleComposerOverlayLayout = (event: LayoutChangeEvent) => {
-    if (!questionInFlow) scheduleOnUI(measureComposerOverlay);
+    if (!questionInFlow) scheduleOnUI(measureComposerOverlay, false);
     if (!usageLimitsOpen) return;
     const overlay = event.nativeEvent.layout.height;
     setUsageLimitsLayout((current) =>

@@ -44,6 +44,7 @@ import {
 } from "../cloud/config.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as AgentAwarenessRelay from "./AgentAwarenessRelay.ts";
+import * as DirectPush from "./DirectPush.ts";
 
 const THREAD_ID = ThreadId.make("relay-thread");
 const SECOND_THREAD_ID = ThreadId.make("relay-thread-2");
@@ -164,6 +165,12 @@ describe("startup agent activity", () => {
   });
 });
 
+const directPushOff = DirectPush.DirectPush.of({
+  active: Effect.succeed(false),
+  register: () => Effect.succeed({ status: "off" }),
+  notify: () => Effect.void,
+});
+
 const makeTestRelay = Effect.fnUntraced(function* (
   options: {
     readonly respond?: (attempt: number) => Response | Promise<Response>;
@@ -172,6 +179,7 @@ const makeTestRelay = Effect.fnUntraced(function* (
     readonly domainEvents?: Stream.Stream<OrchestrationV2DomainEvent>;
     readonly catchUpThreads?: ReadonlyArray<OrchestrationV2ThreadShell>;
     readonly sharedSecrets?: ServerSecretStore.ServerSecretStore["Service"];
+    readonly directPush?: DirectPush.DirectPush["Service"];
   } = {},
 ) {
   const layerPlatform = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
@@ -282,6 +290,7 @@ const makeTestRelay = Effect.fnUntraced(function* (
         EnvironmentKeys.layer,
         ServerEnvironment.layerIdentity,
         FetchHttpClient.layer,
+        Layer.succeed(DirectPush.DirectPush, options.directPush ?? directPushOff),
       ).pipe(
         Layer.provideMerge(layerSecrets),
         Layer.provide(layerConfig),
@@ -855,6 +864,43 @@ describe("AgentAwarenessRelay", () => {
         publications.map((publication) => publication.state?.phase ?? null),
         ["completed", null, "failed"],
       );
+    }),
+  );
+
+  it.effect("alerts a phone directly, without a T3 Connect link", () =>
+    Effect.gen(function* () {
+      const alerts: Array<readonly [string, string | null]> = [];
+      const { relay, currentShell, publications } = yield* makeTestRelay({
+        linked: false,
+        directPush: {
+          ...directPushOff,
+          active: Effect.succeed(true),
+          notify: (state, alertId) =>
+            Effect.sync(() => void alerts.push([state.phase, alertId] as const)),
+        },
+      });
+      const latestRunId = RunId.make("run-1");
+      yield* Ref.set(
+        currentShell,
+        shell({
+          latestRunId,
+          pendingRuntimeRequest: {
+            id: RuntimeRequestId.make("request-1"),
+            kind: "command",
+            createdAt: DateTime.makeUnsafe(NOW),
+          },
+        }),
+      );
+      yield* relay.publishThread(THREAD_ID);
+      yield* Ref.set(currentShell, shell({ latestRunId, status: "completed" }));
+      yield* relay.publishThread(THREAD_ID);
+      yield* TestClock.adjust("5 seconds");
+      yield* relay.drain;
+      assert.deepStrictEqual(alerts, [
+        ["waiting_for_approval", "request-1"],
+        ["completed", "run-1"],
+      ]);
+      assert.lengthOf(publications, 0);
     }),
   );
 

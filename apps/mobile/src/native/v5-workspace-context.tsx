@@ -45,6 +45,11 @@ export const WorkspaceColumnMetricsContext = createContext<{
 } | null>(null);
 export const NativePrimaryColumnContext = createContext<{
   readonly presented: boolean;
+  /**
+   * RainCode: beside an open page, Home's umbrellas stand in the iPad's rail and its thread list
+   * can fold away, leaving the column as wide as the rail. Unset where the list can't fold.
+   */
+  readonly threadList?: "open" | "folded";
   readonly selectedThreadKey: string | null;
   readonly selectedPullRequestKey: string | null;
   readonly selectedIssueKey: string | null;

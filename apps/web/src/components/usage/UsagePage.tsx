@@ -107,6 +107,7 @@ import {
 import {
   METRIC_OPTIONS,
   WINDOW_OPTIONS,
+  WINDOW_SHORTCUT_OPTIONS,
   resolveUsageShortcut,
   type UsageMetric,
 } from "./usageShortcuts";
@@ -199,9 +200,12 @@ export function UsagePage() {
   const shortcutTitle = (
     option: (typeof METRIC_OPTIONS)[number] | (typeof WINDOW_OPTIONS)[number],
   ) => {
-    const shortcut = shortcutLabelForCommand(keybindings, option.command, {
-      context: { usagePageOpen: true },
-    });
+    const shortcut =
+      "command" in option
+        ? shortcutLabelForCommand(keybindings, option.command, {
+            context: { usagePageOpen: true },
+          })
+        : null;
     return shortcut ? gt`${{ label: m(option.label) }} (${{ shortcut }})` : m(option.label);
   };
   const [windowSelection, setWindowSelection] = useState(() => ({
@@ -316,7 +320,7 @@ export function UsagePage() {
       return;
     }
     const metricOption = METRIC_OPTIONS.find((option) => option.command === command);
-    const periodOption = WINDOW_OPTIONS.find((option) => option.command === command);
+    const periodOption = WINDOW_SHORTCUT_OPTIONS.find((option) => option.command === command);
     if (!metricOption && !periodOption) return;
 
     event.preventDefault();
@@ -390,10 +394,12 @@ export function UsagePage() {
         (presentation.serverConfig?.providers ?? []).some(usesChatGptSharing),
     );
 
+  // A window that crosses New Year names the year, or "Dec 20 to Dec 19" reads as one day.
+  const spansYears = shownWindow.sinceDay.slice(0, 4) !== shownWindow.untilDay.slice(0, 4);
   const windowLabel =
     shownHourly && shownWindow.sinceTime !== undefined && shownWindow.untilTime !== undefined
       ? gt`${{ start: formatDateTimeShort(shownWindow.sinceTime, shownWindow.timeZone, hour12, locale) }} to ${{ end: formatDateTimeShort(shownWindow.untilTime, shownWindow.timeZone, hour12, locale) }}`
-      : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale) }}`;
+      : gt`${{ start: formatDayShort(shownWindow.sinceDay, locale, spansYears) }} to ${{ end: formatDayShort(shownWindow.untilDay, locale, spansYears) }}`;
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
   const topbarContent = (
@@ -1082,7 +1088,11 @@ function UsageOverview({
                               hour12,
                               locale,
                             )
-                          : formatDayShort(period.day, locale)}
+                          : formatDayShort(
+                              period.day,
+                              locale,
+                              shownWindow.sinceDay.slice(0, 4) !== shownWindow.untilDay.slice(0, 4),
+                            )}
                       </td>
                       {activeProviders.map((provider) => (
                         <td

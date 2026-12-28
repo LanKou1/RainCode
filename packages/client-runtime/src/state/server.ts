@@ -2213,6 +2213,10 @@ export function createServerEnvironmentAtoms<R, E>(
       scheduler: configScheduler,
       concurrency: configConcurrency,
     }),
+    registerPushDevice: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:push-device:register",
+      tag: WS_METHODS.pushDevicesRegister,
+    }),
     deleteHomeWidget: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:delete",
       tag: WS_METHODS.homeWidgetsDelete,

@@ -57,6 +57,7 @@ import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.t
 import { isSnoozed } from "../orchestration-v2/ThreadSettlementService.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import { forkParked } from "../serverActivation.ts";
+import * as DirectPush from "./DirectPush.ts";
 
 export class AgentAwarenessRelay extends Context.Service<
   AgentAwarenessRelay,
@@ -69,6 +70,9 @@ export class AgentAwarenessRelay extends Context.Service<
     readonly start: () => Effect.Effect<void, never, Scope.Scope>;
   }
 >()("t3/relay/AgentAwarenessRelay") {}
+
+// Stands in for a T3 Connect link while alerts go straight to Apple, so both use one publish path.
+const DIRECT_PUSH_LINK = { url: "direct", issuer: "direct", environmentCredential: "direct" };
 
 function eventThreadId(event: OrchestrationV2DomainEvent): ThreadId {
   return event.threadId;
@@ -467,6 +471,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironmentIdentity;
   const random = yield* SecureRandom.SecureRandom;
   const signingKey = yield* EnvironmentSigningKey;
+  const directPush = yield* DirectPush.DirectPush;
   const scope = yield* Effect.scope;
   const startedAt = (yield* DateTime.now).epochMilliseconds;
   const catchUpRequests = yield* Queue.dropping<void>(1);
@@ -525,6 +530,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       );
 
   const readRelayConfig = Effect.gen(function* () {
+    if (yield* directPush.active) return DIRECT_PUSH_LINK;
     const [url, issuer, environmentCredential] = yield* Effect.all(
       [
         readSecretString(RELAY_URL_SECRET),
@@ -538,9 +544,12 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       : null;
   });
 
-  const readPublishAgentActivityEnabled = readSecretString(PUBLISH_AGENT_ACTIVITY_SECRET).pipe(
-    Effect.map(isAgentActivityPublishingEnabledValue),
-  );
+  const readPublishAgentActivityEnabled = Effect.gen(function* () {
+    if (yield* directPush.active) return true;
+    return isAgentActivityPublishingEnabledValue(
+      yield* readSecretString(PUBLISH_AGENT_ACTIVITY_SECRET),
+    );
+  });
 
   const makeRelayClient = (relayConfig: {
     readonly url: string;
@@ -677,7 +686,12 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       readonly projectId: string | null;
       readonly state: RelayAgentActivityState | null;
       readonly reason: string;
+      readonly alertId: string | null;
     }) {
+      if (relayConfig === DIRECT_PUSH_LINK) {
+        if (input.state !== null) yield* directPush.notify(input.state, input.alertId);
+        return;
+      }
       if (cachedRelayClient === undefined) {
         cachedRelayClient = yield* makeRelayClient(relayConfig);
       }
@@ -849,6 +863,7 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
           projectId: unsettled.projectId,
           state: completion,
           reason: unsettled.reason,
+          alertId: threadShell?.latestRunId ?? null,
         }).pipe(withRelayClientTracing);
         heldCompletions.delete(threadId);
         publishedWaitByThread.delete(threadId);
@@ -904,6 +919,9 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
       projectId: snapshot.projectId,
       state,
       reason: snapshot.reason,
+      alertId: isWaitingPhase(state?.phase)
+        ? snapshot.waitRequestId
+        : (threadShell?.latestRunId ?? null),
     }).pipe(withRelayClientTracing);
     if (state !== null && childWait !== null) {
       childWait.child.alert = { requestId: childWait.requestId, updatedAt: state.updatedAt };
@@ -1081,9 +1099,9 @@ export const makeWithSource = Effect.fn("AgentAwarenessRelay.makeWithSource")(fu
   });
 
   const publishActiveThreadsUnsafe = Effect.gen(function* () {
-    const relayUrl = yield* readSecretString(RELAY_URL_SECRET).pipe(
-      Effect.orElseSucceed(() => null),
-    );
+    const relayUrl = (yield* directPush.active)
+      ? DIRECT_PUSH_LINK.url
+      : yield* readSecretString(RELAY_URL_SECRET).pipe(Effect.orElseSucceed(() => null));
     if (!relayUrl) {
       yield* Effect.logDebug("agent activity snapshot skipped; relay link credentials unavailable");
       return "unlinked" as const;
