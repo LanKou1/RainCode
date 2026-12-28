@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>RainCode · home v6</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..400&family=JetBrains+Mono:wght@400;500&family=Doto:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cv: #eef0f2;
+        --tl: #e3e7eb;
+        --raised: #f6f7f8;
+        --ky: #c5ccd3;
+        --lip: #a3acb5;
+        --ln: #c3cad1;
+        --i2: #4a535c;
+        --ink: #0d1117;
+        --sg: #0fa3c4;
+        --sgl: #0a6f86;
+        --st: #0a6f86;
+        --in: #ffffff;
+        --amber: #9a5c00;
+        --green: #1f8a55;
+        --indigo: #5b5bd6;
+        --dot: #c9d0d7;
+        --dotfar: #dde2e6;
+        --cloud: #6f7a85;
+        --hatch: #cdd3d9;
+        --sky1: #e6ebef;
+        --sky2: #eef0f2;
+        --warm: rgba(245, 170, 60, 0.1);
+      }
+      [data-mode="dark"] {
+        --cv: #0a0c0f;
+        --tl: #12161b;
+        --raised: #161b21;
+        --ky: #1f252c;
+        --lip: #040506;
+        --ln: #232a32;
+        --i2: #96a0aa;
+        --ink: #eef1f4;
+        --sg: #2cc4e4;
+        --sgl: #0a6f86;
+        --st: #2cc4e4;
+        --in: #0e1216;
+        --amber: #f5b24a;
+        --green: #46c08a;
+        --indigo: #8f8fff;
+        --dot: #1b2128;
+        --dotfar: #12171c;
+        --cloud: #56616c;
+        --hatch: #181e24;
+        --sky1: #0c1116;
+        --sky2: #0a0c0f;
+        --warm: rgba(245, 170, 60, 0.07);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: linear-gradient(to bottom, var(--sky1), var(--sky2) 70%);
+        color: var(--ink);
+        font-family: Archivo, sans-serif;
+        font-weight: 300;
+        overflow: hidden;
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        right: -10%;
+        bottom: 8%;
+        width: 55%;
+        height: 45%;
+        background: radial-gradient(closest-side, var(--warm), transparent);
+        pointer-events: none;
+        z-index: 1;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--i2);
+      }
+      .strip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 34px;
+        z-index: 4;
+        display: flex;
+        background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
+      }
+      .port {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        background: var(--cv);
+      }
+      .port.ink {
+        background: var(--ink);
+      }
+      .port.ink .mono {
+        color: var(--cv);
+      }
+      .sp {
+        flex: 1;
+      }
+      .logo {
+        font-size: 14px;
+      }
+      /* corner notes, weather-map style */
+      .note {
+        position: fixed;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .note .v {
+        font-size: 26px;
+        font-weight: 200;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .note .s {
+        font-size: 13px;
+        color: var(--i2);
+      }
+      .tl {
+        left: 56px;
+        top: 70px;
+      }
+      .tr {
+        right: 56px;
+        top: 70px;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .bl {
+        left: 56px;
+        bottom: 40px;
+      }
+      .br {
+        right: 56px;
+        bottom: 40px;
+        align-items: flex-end;
+        text-align: right;
+      }
+      .pip {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      /* condition */
+      .cond {
+        position: fixed;
+        z-index: 3;
+        left: 56px;
+        top: 34%;
+      }
+      .cond h1 {
+        font-size: 132px;
+        font-weight: 100;
+        line-height: 0.84;
+        letter-spacing: -0.04em;
+      }
+      .cond .sub {
+        margin-top: 18px;
+        font-size: 16px;
+        color: var(--i2);
+      }
+      .cond .sub b {
+        font-weight: 300;
+        color: var(--amber);
+      }
+      /* hanging card */
+      .hang {
+        position: fixed;
+        z-index: 3;
+        left: 58%;
+        top: 38%;
+        transform-origin: 50% -120px;
+        animation: sway 6s ease-in-out infinite;
+      }
+      .hang::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        height: 120px;
+        border-left: 1px solid var(--i2);
+        opacity: 0.6;
+      }
+      .hang::after {
+        content: "";
+        position: absolute;
+        left: calc(50% - 4px);
+        bottom: calc(100% + 116px);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--i2);
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotate(-1.2deg);
+        }
+        50% {
+          transform: rotate(1.2deg);
+        }
+      }
+      .card {
+        width: 330px;
+        background: var(--raised);
+        border-radius: 22px;
+        padding: 18px 18px 16px;
+        box-shadow:
+          0 0 0 1px var(--ln),
+          0 24px 50px -24px rgba(0, 0, 0, 0.45);
+        position: relative;
+      }
+      .card .clip {
+        position: absolute;
+        left: 50%;
+        top: -7px;
+        transform: translateX(-50%);
+        width: 42px;
+        height: 12px;
+        border-radius: 5px;
+        background: var(--ky);
+        box-shadow: 0 1px 0 var(--lip);
+      }
+      .card .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--sg);
+        box-shadow: 0 0 10px var(--sg);
+        animation: blink 1.6s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .card p {
+        font-size: 20px;
+        font-weight: 300;
+        line-height: 1.25;
+        margin: 14px 0 16px;
+      }
+      .card code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 15px;
+      }
+      .keys {
+        display: flex;
+        gap: 8px;
+      }
+      .key {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 11px;
+        padding: 11px 16px 9px;
+        font-size: 15px;
+        font-weight: 300;
+        background: var(--ky);
+        color: var(--ink);
+        box-shadow: 0 2px 0 var(--lip);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      .key:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .key.sig {
+        flex: 1;
+        background: var(--sg);
+        color: #000;
+        box-shadow: 0 2px 0 var(--sgl);
+      }
+      .key .sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        opacity: 0.6;
+      }
+      /* ground + puddle input */
+      .ground {
+        position: fixed;
+        z-index: 3;
+        left: 50%;
+        bottom: 16%;
+        transform: translateX(-50%);
+        width: min(640px, 46vw);
+      }
+      .puddle {
+        background: var(--in);
+        border-radius: 20px;
+        padding: 18px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow:
+          inset 0 1px 3px rgba(0, 0, 0, 0.15),
+          0 0 0 1px var(--ln);
+      }
+      [data-mode="dark"] .puddle {
+        box-shadow:
+          inset 0 2px 8px rgba(0, 0, 0, 0.7),
+          0 0 0 1px #2b333c;
+      }
+      .puddle input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 19px;
+        color: var(--ink);
+      }
+      .puddle input::placeholder {
+        color: var(--i2);
+      }
+      .under {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .chip {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        padding: 6px 10px 5px;
+        border-radius: 99px;
+        color: var(--i2);
+        box-shadow: 0 0 0 1px var(--ln);
+      }
+      .chip .pip {
+        margin-right: 6px;
+        vertical-align: 1px;
+      }
+      .toggle {
+        position: fixed;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 5;
+        padding: 5px 12px;
+        font-size: 12px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hang,
+        .led {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+
+    <div class="strip">
+      <div class="port"><span class="logo">raincode</span></div>
+      <div class="port ink"><span class="mono">rain-playground</span></div>
+      <div class="sp"></div>
+      <div class="port"><span class="mono">tue 25 nov · 14:20</span></div>
+    </div>
+
+    <div class="note tl">
+      <span class="mono">today</span><span class="v">3 tasks</span
+      ><span class="s">1 running · 2 done</span>
+    </div>
+    <div class="note tr">
+      <span class="mono">claude window</span
+      ><span class="v"
+        ><svg width="34" height="20" viewBox="0 0 34 20">
+          <path
+            d="M3 18 A14 14 0 0 1 31 18"
+            fill="none"
+            stroke="var(--ky)"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+          <path
+            d="M3 18 A14 14 0 0 1 22 5"
+            fill="none"
+            stroke="var(--i2)"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >62%</span
+      ><span class="s">resets 15:40</span>
+    </div>
+    <div class="note bl">
+      <span class="mono">spend</span><span class="v">$1.84</span
+      ><span class="s">feels like $3.10 tonight</span>
+    </div>
+    <div class="note br">
+      <span class="mono">save point</span
+      ><span class="v"><span class="pip" style="background: var(--green)"></span>12m ago</span
+      ><span class="s">4 today</span>
+    </div>
+
+    <section class="cond">
+      <h1>light<br />rain</h1>
+      <div class="sub">clearing around <b>16:00</b></div>
+    </section>
+
+    <div class="hang">
+      <div class="card">
+        <span class="clip"></span>
+        <div class="head">
+          <span class="mono">needs you · rain page</span><span class="led"></span>
+        </div>
+        <p>can i run <code>npm install</code>?</p>
+        <div class="keys">
+          <button class="key">skip<span class="sub">not now</span></button
+          ><button class="key sig">yes, run it<span class="sub">press ↵</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ground">
+      <div class="puddle"><input placeholder="what are we building?" autofocus /></div>
+      <div class="under">
+        <span class="chip"><span class="pip" style="background: var(--indigo)"></span>claude</span
+        ><span class="chip">plan</span><span class="chip">ask first</span
+        ><span class="chip">+ file</span>
+      </div>
+    </div>
+
+    <button class="key toggle" id="tg">light</button>
+
+    <script>
+      const cv = document.getElementById("c"),
+        x = cv.getContext("2d"),
+        R = document.documentElement;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let W,
+        H,
+        S = 20,
+        t = 0,
+        drops = [],
+        rings = [];
+      function size() {
+        const d = devicePixelRatio || 1;
+        W = innerWidth;
+        H = innerHeight;
+        cv.width = W * d;
+        cv.height = H * d;
+        x.setTransform(d, 0, 0, d, 0, 0);
+      }
+      size();
+      addEventListener("resize", size);
+      let mx = -999,
+        my = -999;
+      addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      // cloud: soft blobs, upper middle-right
+      function cloud(px, py) {
+        const cx0 = W * 0.63,
+          cy0 = H * 0.2;
+        const b = [
+          [cx0, cy0, W * 0.17, H * 0.085],
+          [cx0 - W * 0.1, cy0 + H * 0.025, W * 0.1, H * 0.065],
+          [cx0 + W * 0.11, cy0 + H * 0.02, W * 0.11, H * 0.07],
+          [cx0 + W * 0.02, cy0 - H * 0.045, W * 0.09, H * 0.07],
+        ];
+        let m = 0;
+        for (const [a, c, rx, ry] of b) {
+          m = Math.max(m, 1 - ((px - a) / rx) ** 2 - ((py - c) / ry) ** 2);
+        }
+        return m;
+      }
+      const groundY = () => H * 0.84 - 40,
+        gx0 = () => W * 0.5 - Math.min(640, W * 0.46) / 2,
+        gx1 = () => W * 0.5 + Math.min(640, W * 0.46) / 2;
+      function spawn() {
+        return {
+          fx: 0.5 + Math.random() * 0.27,
+          y: H * 0.27,
+          v: 2.2 + Math.random() * 1.8,
+          len: 22 + Math.random() * 24,
+        };
+      }
+      for (let i = 0; i < 16; i++) {
+        const d = spawn();
+        d.y = H * (0.27 + Math.random() * 0.5);
+        drops.push(d);
+      }
+      function col(n) {
+        return getComputedStyle(R).getPropertyValue(n);
+      }
+      function frame() {
+        const dot = col("--dot"),
+          far = col("--dotfar"),
+          cl = col("--cloud"),
+          sg = col("--sg");
+        x.clearRect(0, 0, W, H);
+        // far layer: tiny, offset, slow drift (depth)
+        const off = (t * 0.15) % S;
+        x.fillStyle = far;
+        for (let i = -S; i < W + S; i += S)
+          for (let j = 34; j < H; j += S) {
+            x.beginPath();
+            x.arc(i + off + S / 2, j + S / 2, 1, 0, 7);
+            x.fill();
+          }
+        // near layer: grid, cloud, mouse swell
+        for (let i = S / 2; i < W; i += S)
+          for (let j = 34 + S / 2; j < H; j += S) {
+            const c = cloud(i, j),
+              near = Math.max(0, 1 - Math.hypot(i - mx, j - my) / 140),
+              br = still ? 0 : Math.sin(t * 0.018 + i * 0.012 + j * 0.009) * 0.3;
+            if (c > 0) {
+              x.fillStyle = cl;
+              x.globalAlpha = 0.35 + c * 0.65;
+              x.beginPath();
+              x.arc(i, j, 1.6 + c * 2.6 + br * 0.5 + near, 0, 7);
+              x.fill();
+              x.globalAlpha = 1;
+            } else {
+              x.fillStyle = dot;
+              x.beginPath();
+              x.arc(i, j, 1.2 + near * 1.8, 0, 7);
+              x.fill();
+            }
+          }
+        // drops with trails; land on ground line or into the puddle
+        const gy = groundY();
+        drops.forEach((d) => {
+          const dx = d.fx * W;
+          const g = x.createLinearGradient(dx, d.y - d.len, dx, d.y);
+          g.addColorStop(0, "transparent");
+          g.addColorStop(1, sg);
+          x.strokeStyle = g;
+          x.lineWidth = 2;
+          x.lineCap = "round";
+          x.beginPath();
+          x.moveTo(dx, d.y - d.len);
+          x.lineTo(dx, d.y);
+          x.stroke();
+          x.fillStyle = sg;
+          x.beginPath();
+          x.arc(dx, d.y, 2.2, 0, 7);
+          x.fill();
+          if (!still) {
+            d.y += d.v;
+            const land = dx > gx0() && dx < gx1() ? gy - 8 : H * 0.84 + 6;
+            if (d.y >= land) {
+              rings.push({ x: dx, y: land, r: 2, a: 0.9 });
+              Object.assign(d, spawn());
+            }
+          }
+        });
+        // ripples, flattened like on water
+        rings = rings.filter((r) => r.a > 0.02);
+        rings.forEach((r) => {
+          x.strokeStyle = sg;
+          x.globalAlpha = r.a;
+          x.lineWidth = 1.2;
+          x.beginPath();
+          x.ellipse(r.x, r.y, r.r, r.r * 0.32, 0, 0, 7);
+          x.stroke();
+          x.globalAlpha = 1;
+          r.r += 0.9;
+          r.a *= 0.955;
+        });
+        t++;
+        if (!still) requestAnimationFrame(frame);
+      }
+      frame();
+      document.getElementById("tg").onclick = (e) => {
+        const d = R.dataset.mode === "dark";
+        R.dataset.mode = d ? "light" : "dark";
+        e.currentTarget.textContent = d ? "dark" : "light";
+        if (still) frame();
+      };
+    </script>
+  </body>
+</html>

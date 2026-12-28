@@ -1,0 +1,70 @@
+const POOL = "abcdefghijklmnopqrstuvwxyz0123456789/#*+=<>_";
+
+/** Display type that, once in a while, flicks one character through a few frames of another glyph
+ *  or a solid bar, then snaps back. Drawn over the original's slot, so nothing reflows. */
+function GlitchText({ text }: { text: string }) {
+  const [hit, setHit] = useState<{ i: number; alt: string } | null>(null);
+  useEffect(() => {
+    if (reduced()) return;
+    const chars = Array.from(text);
+    let timer: ReturnType<typeof setTimeout>;
+    const soon = () => {
+      timer = setTimeout(burst, 5000 + Math.random() * 7000);
+    };
+    const burst = () => {
+      let i = 0;
+      do i = Math.floor(Math.random() * chars.length);
+      while (chars[i] === " ");
+      let frames = 2 + Math.floor(Math.random() * 3);
+      const step = () => {
+        if (frames-- <= 0) {
+          setHit(null);
+          return soon();
+        }
+        setHit({ i, alt: Math.random() < 0.4 ? "" : POOL[Math.floor(Math.random() * POOL.length)]! });
+        timer = setTimeout(step, 45 + Math.random() * 75);
+      };
+      step();
+    };
+    soon();
+    return () => {
+      clearTimeout(timer);
+      setHit(null);
+    };
+  }, [text]);
+
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {Array.from(text).map((ch, i) =>
+          i !== hit?.i ? (
+            ch
+          ) : (
+            <span key={i} className="relative text-transparent">
+              {ch}
+              {hit.alt ? (
+                <span className="absolute -inset-x-[0.2em] top-0 text-center text-foreground">{hit.alt}</span>
+              ) : (
+                <span className="absolute inset-x-[0.03em] top-[0.16em] bottom-[0.1em] bg-foreground" />
+              )}
+            </span>
+          ),
+        )}
+      </span>
+    </>
+  );
+}
+
+export function TenonHeadline({ quietRef }: { quietRef?: React.Ref<HTMLDivElement> }) {
+  return (
+    <div ref={quietRef} className="flex flex-col gap-1.5" style={{ fontFamily: "Archivo, var(--font-sans)" }}>
+      <h1 className="text-[clamp(40px,6vw,64px)] leading-[1.05] font-extralight text-foreground">
+        <GlitchText text="what would you like to build?" />
+      </h1>
+      <span className="text-[clamp(20px,2.4vw,26px)] font-thin text-muted-foreground">
+        <GlitchText text="describe it like a text to a friend." />
+      </span>
+    </div>
+  );
+}

@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>RainCode · home v10</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cv: #eef0f2;
+        --tl: #e3e7eb;
+        --side: #e6e9ec;
+        --raised: #f6f7f8;
+        --ky: #c5ccd3;
+        --lip: #a3acb5;
+        --ln: #c3cad1;
+        --i2: #4a535c;
+        --ink: #0d1117;
+        --sg: #0fa3c4;
+        --sgl: #0a6f86;
+        --st: #0a6f86;
+        --in: #ffffff;
+        --amber: #9a5c00;
+        --green: #1f8a55;
+        --indigo: #5b5bd6;
+        --dot: #c9d0d7;
+        --dotfar: #dde2e6;
+        --cloud: #6f7a85;
+        --hatch: #cdd3d9;
+        --sel: #f6f7f8;
+        --warm: rgba(245, 170, 60, 0.1);
+        --rain: rgba(70, 95, 115, 0.42);
+        --bead: rgba(70, 95, 115, 0.28);
+        --shine: rgba(255, 255, 255, 0.95);
+      }
+      [data-mode="dark"] {
+        --cv: #0a0c0f;
+        --tl: #12161b;
+        --side: #0e1115;
+        --raised: #161b21;
+        --ky: #1f252c;
+        --lip: #040506;
+        --ln: #20272f;
+        --i2: #96a0aa;
+        --ink: #eef1f4;
+        --sg: #2cc4e4;
+        --sgl: #0a6f86;
+        --st: #2cc4e4;
+        --in: #0e1216;
+        --amber: #f5b24a;
+        --green: #46c08a;
+        --indigo: #8f8fff;
+        --dot: #1b2128;
+        --dotfar: #12171c;
+        --cloud: #56616c;
+        --hatch: #181e24;
+        --sel: #161b21;
+        --warm: rgba(245, 170, 60, 0.07);
+        --rain: rgba(205, 225, 235, 0.34);
+        --bead: rgba(205, 225, 235, 0.22);
+        --shine: rgba(255, 255, 255, 0.7);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: var(--cv);
+        color: var(--ink);
+        font-family: Archivo, sans-serif;
+        font-weight: 300;
+        overflow: hidden;
+        display: flex;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--i2);
+      }
+      /* sidebar */
+      aside {
+        width: 272px;
+        flex: none;
+        background: var(--side);
+        border-right: 1px solid var(--ln);
+        display: flex;
+        flex-direction: column;
+        padding: 18px 12px 14px;
+        position: relative;
+        z-index: 2;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px 18px;
+      }
+      .brand span {
+        font-size: 22px;
+        font-weight: 200;
+        letter-spacing: -0.01em;
+      }
+      .mini {
+        width: 14px;
+        height: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2px;
+      }
+      .mini i {
+        border-radius: 50%;
+        background: var(--i2);
+      }
+      .mini i.o {
+        background: transparent;
+      }
+      .mini i.c {
+        background: var(--sg);
+      }
+      .new {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+        width: 100%;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 12px;
+        padding: 11px 12px 9px;
+        background: var(--ky);
+        color: var(--ink);
+        box-shadow: 0 2px 0 var(--lip);
+        font-size: 15px;
+      }
+      .new .mono {
+        color: var(--i2);
+      }
+      .group {
+        margin-top: 22px;
+      }
+      .ghead {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 8px 8px;
+      }
+      .ghead::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--ln);
+      }
+      .th {
+        display: grid;
+        grid-template-columns: 14px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 10px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .th:hover {
+        background: var(--tl);
+      }
+      .th.sel {
+        background: var(--sel);
+        box-shadow: 0 0 0 1px var(--ln);
+      }
+      .th .t {
+        font-size: 11px;
+        color: var(--i2);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .st {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ky);
+        justify-self: center;
+      }
+      .st.need {
+        background: var(--sg);
+        box-shadow: 0 0 8px var(--sg);
+      }
+      .st.run {
+        background: transparent;
+        border: 1.5px solid var(--i2);
+        border-top-color: transparent;
+        width: 9px;
+        height: 9px;
+        animation: spin 1.2s steps(8) infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .st.ok {
+        background: var(--green);
+      }
+      .foot {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 8px 0;
+        border-top: 1px solid var(--ln);
+      }
+      .toggle {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        background: var(--ky);
+        color: var(--ink);
+        box-shadow: 0 2px 0 var(--lip);
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      /* stage */
+      .stage {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+      .stage::after {
+        content: "";
+        position: absolute;
+        right: -8%;
+        bottom: 6%;
+        width: 50%;
+        height: 42%;
+        background: radial-gradient(closest-side, var(--warm), transparent);
+        pointer-events: none;
+      }
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .scene {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 720px;
+        height: 640px;
+        z-index: 1;
+      }
+      .cond {
+        position: absolute;
+        left: 0;
+        top: 110px;
+      }
+      .cond h1 {
+        font-size: 104px;
+        font-weight: 100;
+        line-height: 0.84;
+        letter-spacing: -0.04em;
+      }
+      .cond .sub {
+        margin-top: 14px;
+        font-size: 15px;
+        color: var(--i2);
+      }
+      .cond .sub b {
+        font-weight: 300;
+        color: var(--amber);
+      }
+      .notes {
+        display: flex;
+        gap: 26px;
+        margin-top: 24px;
+      }
+      .notes div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .notes b {
+        font-weight: 200;
+        font-size: 19px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .pip {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .alert {
+        margin-top: 22px;
+        width: 440px;
+        border-radius: 16px;
+        padding: 12px 12px 12px 16px;
+        box-shadow: inset 0 0 0 1px var(--sg);
+        background: color-mix(in srgb, var(--sg) 6%, transparent);
+      }
+      .ah {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .ab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 8px;
+        font-size: 17px;
+      }
+      .ab code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+      }
+      .alert .keys {
+        display: flex;
+        gap: 6px;
+      }
+      .alert .key {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px 7px;
+      }
+      .alert .key.sig {
+        flex: none;
+      }
+      .hang {
+        position: absolute;
+        left: 410px;
+        top: 206px;
+        transform-origin: 50% -64px;
+        animation: sway 6s ease-in-out infinite;
+      }
+      .hang::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        height: 64px;
+        border-left: 1px solid var(--i2);
+        opacity: 0.6;
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotate(-1.2deg);
+        }
+        50% {
+          transform: rotate(1.2deg);
+        }
+      }
+      .card {
+        width: 300px;
+        background: var(--raised);
+        border-radius: 20px;
+        padding: 16px 16px 14px;
+        box-shadow:
+          0 0 0 1px var(--ln),
+          0 24px 50px -24px rgba(0, 0, 0, 0.45);
+        position: relative;
+      }
+      .card .clip {
+        position: absolute;
+        left: 50%;
+        top: -6px;
+        transform: translateX(-50%);
+        width: 38px;
+        height: 11px;
+        border-radius: 5px;
+        background: var(--ky);
+        box-shadow: 0 1px 0 var(--lip);
+      }
+      .card .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--sg);
+        box-shadow: 0 0 10px var(--sg);
+        animation: blink 1.6s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .card p {
+        font-size: 18px;
+        line-height: 1.25;
+        margin: 12px 0 14px;
+      }
+      .card code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+      }
+      .keys {
+        display: flex;
+        gap: 8px;
+      }
+      .key {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 11px;
+        padding: 10px 14px 8px;
+        font-size: 14px;
+        font-weight: 300;
+        background: var(--ky);
+        color: var(--ink);
+        box-shadow: 0 2px 0 var(--lip);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+      }
+      .key:active {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
+      .key.sig {
+        flex: 1;
+        background: var(--sg);
+        color: #000;
+        box-shadow: 0 2px 0 var(--sgl);
+      }
+      .key .sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        opacity: 0.6;
+      }
+      .ground {
+        position: absolute;
+        left: 60px;
+        right: 60px;
+        bottom: 24px;
+      }
+      .puddle {
+        background: var(--in);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow:
+          inset 0 1px 3px rgba(0, 0, 0, 0.15),
+          0 0 0 1px var(--ln);
+      }
+      [data-mode="dark"] .puddle {
+        box-shadow:
+          inset 0 2px 8px rgba(0, 0, 0, 0.7),
+          0 0 0 1px #2b333c;
+      }
+      .puddle input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 18px;
+        color: var(--ink);
+      }
+      .puddle input::placeholder {
+        color: var(--i2);
+      }
+      .under {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .chip {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        padding: 6px 10px 5px;
+        border-radius: 99px;
+        color: var(--i2);
+        box-shadow: 0 0 0 1px var(--ln);
+      }
+      .chip .pip {
+        margin-right: 6px;
+        vertical-align: 1px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hang,
+        .led,
+        .st.run {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <span>raincode</span>
+        <div class="mini" id="mini"></div>
+      </div>
+      <button class="new">new task<span class="mono">⌘N</span></button>
+      <div class="group">
+        <div class="ghead"><span class="mono">rain-playground</span></div>
+        <div class="th sel">
+          <span class="st need"></span><span>rain page</span><span class="t">now</span>
+        </div>
+        <div class="th">
+          <span class="st run"></span><span>landing v2</span><span class="t">2m</span>
+        </div>
+        <div class="th">
+          <span class="st ok"></span><span>fix the navbar</span><span class="t">1h</span>
+        </div>
+      </div>
+      <div class="group">
+        <div class="ghead"><span class="mono">tenonharness</span></div>
+        <div class="th">
+          <span class="st"></span><span>bench vs pi</span><span class="t">yday</span>
+        </div>
+        <div class="th">
+          <span class="st"></span><span>folder key</span><span class="t">mon</span>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="mono"
+          ><span class="pip" style="background: var(--green); margin-right: 6px"></span>claude ·
+          codex</span
+        ><button class="toggle" id="tg">light</button>
+      </div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <canvas id="c"></canvas>
+      <div class="scene" id="scene">
+        <section class="cond">
+          <h1>light<br />rain</h1>
+          <div class="sub">clearing around <b>16:00</b></div>
+          <div class="alert">
+            <div class="ah">
+              <span class="led"></span
+              ><span class="mono" style="color: var(--st)">alert · rain page</span>
+            </div>
+            <div class="ab">
+              <span>wants to run <code>npm install</code></span
+              ><span class="keys"
+                ><button class="key">skip</button
+                ><button class="key sig">yes <span class="sub">↵</span></button></span
+              >
+            </div>
+          </div>
+          <div class="notes">
+            <div><span class="mono">today</span><b>3 tasks</b></div>
+            <div><span class="mono">claude</span><b>62%</b></div>
+            <div><span class="mono">spend</span><b>$1.84</b></div>
+            <div>
+              <span class="mono">saved</span
+              ><b><span class="pip" style="background: var(--green)"></span>12m</b>
+            </div>
+          </div>
+        </section>
+        <div class="ground">
+          <div class="puddle"><input placeholder="what are we building?" autofocus /></div>
+          <div class="under">
+            <span class="chip"
+              ><span class="pip" style="background: var(--indigo)"></span>claude</span
+            ><span class="chip">plan</span><span class="chip">ask first</span
+            ><span class="chip">+ file</span>
+          </div>
+        </div>
+      </div>
+      <canvas id="fx" style="z-index: 2; pointer-events: none"></canvas>
+    </main>
+
+    <script>
+      const mini = document.getElementById("mini");
+      ["o", "", "o", "", "", "", "o", "c", "o"].forEach((c) => {
+        const i = document.createElement("i");
+        if (c) i.className = c;
+        mini.appendChild(i);
+      });
+      const stage = document.getElementById("stage"),
+        scene = document.getElementById("scene"),
+        cv = document.getElementById("c"),
+        x = cv.getContext("2d"),
+        R = document.documentElement;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let W,
+        H,
+        S = 18,
+        t = 0,
+        drops = [],
+        O = { x: 0, y: 0 };
+      function size() {
+        const d = devicePixelRatio || 1,
+          r = stage.getBoundingClientRect();
+        W = r.width;
+        H = r.height;
+        cv.width = W * d;
+        cv.height = H * d;
+        x.setTransform(d, 0, 0, d, 0, 0);
+        const s = scene.getBoundingClientRect();
+        O = { x: s.left - r.left, y: s.top - r.top };
+      }
+      size();
+      addEventListener("resize", size);
+      let mx = -999,
+        my = -999;
+      stage.addEventListener("mousemove", (e) => {
+        const r = stage.getBoundingClientRect();
+        mx = e.clientX - r.left;
+        my = e.clientY - r.top;
+      });
+      // cloud in scene coords: centered over the hanging card (card center x = 410+150 = 560)
+      const CX = () => O.x + 560,
+        CY = () => O.y + 70;
+      function cloud(px, py) {
+        const cx0 = CX(),
+          cy0 = CY();
+        const b = [
+          [cx0, cy0 + 14, 160, 62],
+          [cx0 - 100, cy0 + 28, 86, 50],
+          [cx0 + 104, cy0 + 26, 90, 52],
+          [cx0 - 34, cy0 - 28, 84, 62],
+          [cx0 + 50, cy0 - 16, 76, 56],
+        ];
+        let m = 0;
+        for (const [a, c, rx, ry] of b) {
+          m = Math.max(m, 1 - ((px - a) / rx) ** 2 - ((py - c) / ry) ** 2);
+        }
+        return Math.min(1, m * 1.4);
+      }
+      const pud = document.querySelector(".puddle"),
+        fxc = document.getElementById("fx"),
+        fx = fxc.getContext("2d");
+      function sizeFx() {
+        const d = devicePixelRatio || 1;
+        fxc.width = W * d;
+        fxc.height = H * d;
+        fx.setTransform(d, 0, 0, d, 0, 0);
+      }
+      sizeFx();
+      addEventListener("resize", sizeFx);
+      function puddle() {
+        const r = pud.getBoundingClientRect(),
+          st = stage.getBoundingClientRect();
+        return { x0: r.left - st.left, x1: r.right - st.left, y: r.top - st.top };
+      }
+      function spawn() {
+        const p = puddle();
+        const lo = Math.max(CX() - 90, p.x0 + 24),
+          hi = Math.min(CX() + 100, p.x1 - 24);
+        return {
+          x: lo + Math.random() * (hi - lo),
+          y: CY() + 40 - Math.random() * 60,
+          v: 7 + Math.random() * 3,
+          len: 30 + Math.random() * 24,
+        };
+      }
+      for (let i = 0; i < 7; i++) {
+        const d = spawn();
+        d.y += Math.random() * 340;
+        drops.push(d);
+      }
+      const col = (n) => getComputedStyle(R).getPropertyValue(n);
+      let flecks = [],
+        beads = [];
+      // a real impact on a hard surface: a blink. two or three micro droplets, very low, very short.
+      function splash(px, py) {
+        const n = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          const r = 0.5 + Math.random() * 0.5;
+          flecks.push({
+            x: px,
+            y: py - r - 0.5,
+            vx: (Math.random() - 0.5) * 2.2,
+            vy: -(0.7 + Math.random() * 1.1),
+            r,
+            life: 9 + Math.random() * 5,
+          });
+        }
+        // what stays: a bead of water sitting on the surface
+        if (Math.random() < 0.7) {
+          const r = 1 + Math.random() * 1.1;
+          beads.push({
+            x: px + (Math.random() - 0.5) * 4,
+            y: py - r,
+            r,
+            a: 1,
+            dry: 0.006 + Math.random() * 0.006,
+          });
+        }
+      }
+      function frame() {
+        const dot = col("--dot"),
+          far = col("--dotfar"),
+          cl = col("--cloud"),
+          rain = col("--rain"),
+          bead = col("--bead"),
+          shine = col("--shine");
+        x.clearRect(0, 0, W, H);
+        fx.clearRect(0, 0, W, H);
+        const off = (t * 0.12) % S;
+        x.fillStyle = far;
+        for (let i = -S; i < W + S; i += S)
+          for (let j = 0; j < H; j += S) {
+            x.beginPath();
+            x.arc(i + off + S / 2, j + S / 2, 0.9, 0, 7);
+            x.fill();
+          }
+        for (let i = S / 2; i < W; i += S)
+          for (let j = S / 2; j < H; j += S) {
+            const c = cloud(i, j),
+              near = Math.max(0, 1 - Math.hypot(i - mx, j - my) / 130),
+              br = still ? 0 : Math.sin(t * 0.018 + i * 0.012 + j * 0.009) * 0.3;
+            if (c > 0) {
+              x.fillStyle = cl;
+              x.globalAlpha = 0.3 + c * 0.7;
+              x.beginPath();
+              x.arc(i, j, 1.5 + c * 2.8 + br * 0.5 + near, 0, 7);
+              x.fill();
+              x.globalAlpha = 1;
+            } else {
+              x.fillStyle = dot;
+              x.beginPath();
+              x.arc(i, j, 1.1 + near * 1.8, 0, 7);
+              x.fill();
+            }
+          }
+        const p = puddle();
+        // rain: fast, thin, see-through streaks (motion blur), a hair of slant
+        x.strokeStyle = rain;
+        x.lineWidth = 1;
+        x.lineCap = "round";
+        drops.forEach((d) => {
+          const y0 = Math.max(d.y - d.len, CY() + 20);
+          if (d.y > y0) {
+            x.beginPath();
+            x.moveTo(d.x - 1.2, y0);
+            x.lineTo(d.x, d.y);
+            x.stroke();
+          }
+          if (!still) {
+            d.v = Math.min(d.v + 0.25, 13);
+            d.y += d.v;
+            if (d.y >= p.y) {
+              splash(d.x, p.y);
+              Object.assign(d, spawn());
+            }
+          }
+        });
+        // flecks: tiny, low, gone in a blink
+        flecks = flecks.filter((f) => f.life > 0);
+        fx.fillStyle = rain;
+        flecks.forEach((f) => {
+          f.vy += 0.32;
+          f.x += f.vx;
+          f.y += f.vy;
+          f.life--;
+          if (f.vy > 0 && f.y >= p.y - f.r) {
+            f.life = 0;
+            return;
+          }
+          fx.beginPath();
+          fx.arc(f.x, f.y, f.r, 0, 7);
+          fx.fill();
+        });
+        // beads: a soft body plus a pin of light, like water sitting on glass. they dry slowly.
+        beads = beads.filter((b) => b.a > 0.03).slice(-18);
+        beads.forEach((b) => {
+          fx.globalAlpha = b.a;
+          fx.fillStyle = bead;
+          fx.beginPath();
+          fx.arc(b.x, b.y, b.r, 0, 7);
+          fx.fill();
+          fx.fillStyle = shine;
+          fx.beginPath();
+          fx.arc(b.x - b.r * 0.35, b.y - b.r * 0.35, Math.max(0.35, b.r * 0.28), 0, 7);
+          fx.fill();
+          fx.globalAlpha = 1;
+          b.a -= b.dry;
+          b.r *= 0.9995;
+          b.y = p.y - b.r;
+        });
+        t++;
+        if (!still) requestAnimationFrame(frame);
+      }
+      frame();
+      document.getElementById("tg").onclick = (e) => {
+        const d = R.dataset.mode === "dark";
+        R.dataset.mode = d ? "light" : "dark";
+        e.currentTarget.textContent = d ? "dark" : "light";
+        if (still) frame();
+      };
+    </script>
+  </body>
+</html>

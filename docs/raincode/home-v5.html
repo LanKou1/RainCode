@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>RainCode · home v5</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@100..400&family=JetBrains+Mono:wght@400;500&family=Doto:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cv: #eef0f2;
+        --tl: #dfe3e7;
+        --raised: #e8ebee;
+        --ky: #c5ccd3;
+        --lip: #a3acb5;
+        --ln: #bfc7cf;
+        --i2: #4a535c;
+        --body: #272c33;
+        --ink: #0d1117;
+        --sg: #0fa3c4;
+        --sgl: #0a6f86;
+        --st: #0a6f86;
+        --in: #ffffff;
+        --lcd: #0d1117;
+        --lcdring: #0d1117;
+        --ghost: #1e2a33;
+        --dot: #c3cad1;
+        --dotk: #7d8892;
+        --hatch: #c5ccd3;
+      }
+      [data-mode="dark"] {
+        --cv: #0a0c0f;
+        --tl: #12161b;
+        --raised: #181d23;
+        --ky: #1f252c;
+        --lip: #040506;
+        --ln: #262d35;
+        --i2: #96a0aa;
+        --body: #d3d9de;
+        --ink: #eef1f4;
+        --sg: #2cc4e4;
+        --sgl: #0a6f86;
+        --st: #2cc4e4;
+        --in: #12161b;
+        --lcd: #050607;
+        --lcdring: #1f252c;
+        --ghost: #12232b;
+        --dot: #1a2027;
+        --dotk: #4b5560;
+        --hatch: #1c2229;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        background: var(--cv);
+        color: var(--ink);
+        font-family: Archivo, sans-serif;
+        font-weight: 300;
+        overflow: hidden;
+        transition: background 0.4s;
+      }
+      canvas#field {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--i2);
+      }
+      .doto {
+        font-family: Doto, monospace;
+        font-weight: 700;
+      }
+      /* port strip */
+      .strip {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 38px;
+        z-index: 3;
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        background: repeating-linear-gradient(-45deg, var(--hatch) 0 1px, transparent 1px 7px);
+        border-bottom: 1px solid var(--ln);
+      }
+      .port {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 16px;
+        background: var(--cv);
+        border-right: 1px solid var(--ln);
+      }
+      .port.ink {
+        background: var(--ink);
+        color: var(--cv);
+      }
+      .port.ink .mono {
+        color: var(--cv);
+      }
+      .port.dash {
+        background: transparent;
+        border: 1px dashed var(--ln);
+        margin: 6px 10px;
+        border-radius: 4px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .logo {
+        font-size: 15px;
+        font-weight: 300;
+        letter-spacing: -0.01em;
+      }
+      .mini {
+        width: 12px;
+        height: 12px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5px;
+      }
+      .mini i {
+        border-radius: 50%;
+        background: var(--i2);
+      }
+      .mini i.c {
+        background: var(--sg);
+      }
+      /* layout */
+      main {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        grid-template-rows: 1fr auto;
+        gap: 0 40px;
+        padding: 84px 56px 28px;
+      }
+      .hero {
+        align-self: start;
+        padding-top: 24px;
+      }
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bracket {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 340px;
+      }
+      .bracket::before,
+      .bracket::after {
+        content: "";
+        flex: 1;
+        height: 8px;
+        border-top: 1px solid var(--i2);
+        border-left: 1px solid var(--i2);
+      }
+      .bracket::after {
+        border-left: 0;
+        border-right: 1px solid var(--i2);
+      }
+      h1 {
+        font-size: 148px;
+        font-weight: 100;
+        line-height: 0.86;
+        letter-spacing: -0.035em;
+        margin-top: 22px;
+      }
+      h1 .soft {
+        color: var(--i2);
+      }
+      .spec {
+        margin-top: 26px;
+        display: flex;
+        gap: 28px;
+      }
+      .spec div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .spec b {
+        font-weight: 200;
+        font-size: 34px;
+        letter-spacing: -0.01em;
+      }
+      .spec b.c {
+        color: var(--st);
+      }
+      /* needs-you key card */
+      .needs {
+        margin-top: 44px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        width: min(560px, 100%);
+        background: var(--raised);
+        border-radius: 20px;
+        padding: 16px 16px 16px 22px;
+        box-shadow:
+          0 0 0 1px var(--ln),
+          0 18px 40px -24px rgba(0, 0, 0, 0.45);
+      }
+      .led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--sg);
+        box-shadow: 0 0 8px var(--sg);
+        flex: none;
+        animation: blink 1.6s steps(2) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .needs .q {
+        flex: 1;
+      }
+      .needs .q p {
+        font-size: 17px;
+        font-weight: 300;
+        margin-top: 4px;
+      }
+      .needs code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        background: var(--cv);
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      .key {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 10px;
+        padding: 11px 18px 9px;
+        font-size: 15px;
+        font-weight: 300;
+        background: var(--ky);
+        color: var(--ink);
+        box-shadow: 0 2px 0 var(--lip);
+        transition:
+          transform 0.08s,
+          box-shadow 0.08s;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .key:active {
+        transform: translateY(2px);
+        box-shadow: 0 0 0 var(--lip);
+      }
+      .key.sig {
+        background: var(--sg);
+        color: #000;
+        box-shadow: 0 2px 0 var(--sgl);
+      }
+      .key .sub {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.65;
+      }
+      /* device */
+      .device {
+        position: relative;
+        align-self: start;
+        background: var(--tl);
+        border-radius: 26px;
+        padding: 18px;
+        box-shadow:
+          0 0 0 1px var(--ln),
+          0 30px 60px -36px rgba(0, 0, 0, 0.6);
+      }
+      .rot {
+        position: absolute;
+        right: -22px;
+        top: 40px;
+        writing-mode: vertical-rl;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        color: var(--i2);
+        text-transform: uppercase;
+      }
+      .lcd {
+        background: var(--lcd);
+        border-radius: 16px;
+        padding: 16px 18px 14px;
+        box-shadow:
+          inset 0 2px 8px rgba(0, 0, 0, 0.6),
+          0 0 0 1px var(--lcdring);
+        color: var(--sg);
+        position: relative;
+        overflow: hidden;
+      }
+      .lcd .mono {
+        color: #5f6b75;
+      }
+      .readout {
+        position: relative;
+        font-size: 64px;
+        line-height: 1;
+        margin-top: 10px;
+        letter-spacing: 0.02em;
+      }
+      .readout .ghost {
+        position: absolute;
+        inset: 0;
+        color: var(--ghost);
+      }
+      .readout .lit {
+        position: relative;
+      }
+      .segs {
+        display: flex;
+        gap: 4px;
+        margin-top: 14px;
+      }
+      .segs i {
+        flex: 1;
+        height: 5px;
+        border-radius: 2px;
+        background: #1a2a33;
+      }
+      .segs i.on {
+        background: var(--sg);
+      }
+      .segs i.wk {
+        background: #3c4a54;
+      }
+      .lcdrow {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+      .rows {
+        margin-top: 16px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 14px 92px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 4px;
+        border-top: 1px solid var(--ln);
+      }
+      .row .dotled {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ky);
+      }
+      .row .dotled.on {
+        background: var(--i2);
+      }
+      .row .v {
+        font-size: 22px;
+        font-weight: 200;
+        letter-spacing: -0.01em;
+      }
+      .row .n {
+        font-size: 13px;
+        color: var(--i2);
+        text-align: right;
+      }
+      .icon {
+        width: 22px;
+        height: 22px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.5px;
+      }
+      .icon i {
+        border-radius: 50%;
+      }
+      .speaker {
+        display: grid;
+        grid-template-columns: repeat(10, 5px);
+        gap: 5px;
+        margin-top: 14px;
+        justify-content: end;
+      }
+      .speaker i {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--ln);
+      }
+      /* forecast line */
+      .forecast {
+        grid-column: 1/3;
+        align-self: end;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 40px;
+        align-items: end;
+      }
+      .hours {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 4px 14px;
+        border-bottom: 1px solid var(--ln);
+      }
+      .hour {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        min-width: 38px;
+      }
+      .hour .t {
+        font-size: 15px;
+        font-weight: 300;
+      }
+      .hour .bar {
+        width: 2px;
+        background: var(--i2);
+        border-radius: 2px;
+      }
+      .hour.now .bar {
+        background: var(--sg);
+        width: 3px;
+      }
+      .hour.now .mono {
+        color: var(--st);
+      }
+      .hour.fut {
+        opacity: 0.35;
+      }
+      .hour.fut .bar {
+        background: transparent;
+        border-left: 2px dashed var(--i2);
+        width: 0;
+      }
+      /* composer */
+      .plate {
+        background: var(--tl);
+        border-radius: 22px;
+        padding: 8px;
+        box-shadow: 0 0 0 1px var(--ln);
+      }
+      .inp {
+        background: var(--in);
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      [data-mode="dark"] .inp {
+        box-shadow:
+          inset 0 2px 6px rgba(0, 0, 0, 0.6),
+          0 0 0 1px #2e3640;
+      }
+      .inp input {
+        flex: 1;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: inherit;
+        font-size: 17px;
+        color: var(--ink);
+      }
+      .inp input::placeholder {
+        color: var(--i2);
+      }
+      .ctrls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 4px 2px;
+      }
+      .chips {
+        display: flex;
+        gap: 6px;
+      }
+      .chip {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 7px 10px 5px;
+        border-radius: 8px;
+        background: var(--ky);
+        box-shadow: 0 2px 0 var(--lip);
+        color: var(--ink);
+      }
+      .toggle {
+        position: fixed;
+        left: 20px;
+        bottom: 16px;
+        z-index: 5;
+        padding: 6px 12px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .led {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="field"></canvas>
+
+    <div class="strip">
+      <div class="port">
+        <div class="mini" id="mini"></div>
+        <span class="logo">raincode</span>
+      </div>
+      <div class="port ink"><span class="mono">rain-playground</span></div>
+      <div class="port"><span class="mono">saved · 12m ago</span></div>
+      <div class="port dash"><span class="mono">preview</span></div>
+      <div class="spacer"></div>
+      <div class="port">
+        <span class="mono">tue 25 nov</span
+        ><span class="doto" style="font-size: 15px; letter-spacing: 0.06em">14:20</span>
+      </div>
+    </div>
+
+    <main>
+      <section class="hero">
+        <div class="kicker">
+          <div class="bracket"><span class="mono">forecast · rain-playground</span></div>
+        </div>
+        <h1>light<br />rain<span class="soft">.</span></h1>
+        <div class="spec">
+          <div><span class="mono">tasks today</span><b>3</b></div>
+          <div><span class="mono">running</span><b>1</b></div>
+          <div><span class="mono">needs you</span><b class="c">1</b></div>
+          <div><span class="mono">clearing</span><b>~16:00</b></div>
+        </div>
+
+        <div class="needs">
+          <span class="led"></span>
+          <div class="q">
+            <span class="mono">needs you · rain page</span>
+            <p>wants to run <code>npm install</code></p>
+          </div>
+          <button class="key">skip<span class="sub">not now</span></button>
+          <button class="key sig">look<span class="sub">press ↵</span></button>
+        </div>
+      </section>
+
+      <aside class="device">
+        <span class="rot">rc–001 · forecast unit · built on this computer</span>
+        <div class="lcd">
+          <div class="lcdrow" style="margin-top: 0">
+            <span class="mono">claude · 5h window</span><span class="mono">resets 15:40</span>
+          </div>
+          <div class="readout doto">
+            <span class="ghost">888%</span><span class="lit">&nbsp;62%</span>
+          </div>
+          <div class="segs" id="segs"></div>
+          <div class="lcdrow">
+            <span class="mono">week · 34%</span><span class="mono">1h 20m left</span>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row">
+            <span class="dotled on"></span><span class="mono">rainfall</span
+            ><span class="v">248 lines</span><span class="n">7 files</span>
+          </div>
+          <div class="row">
+            <span class="dotled on"></span><span class="mono">spend</span
+            ><span class="v">$1.84</span><span class="n">feels like $3.10</span>
+          </div>
+          <div class="row">
+            <span class="dotled on"></span><span class="mono">save point</span
+            ><span class="v">12m ago</span><span class="n">4 today</span>
+          </div>
+          <div class="row">
+            <span class="dotled"></span><span class="mono">preview</span
+            ><span class="v" style="color: var(--i2)">not open</span><span class="n">—</span>
+          </div>
+        </div>
+        <div class="speaker" id="spk"></div>
+      </aside>
+
+      <div class="forecast">
+        <div>
+          <div class="mono" style="margin-bottom: 14px">today · hour by hour</div>
+          <div class="hours" id="hours"></div>
+        </div>
+        <div class="plate">
+          <div class="inp"><input placeholder="what are we building?" autofocus /></div>
+          <div class="ctrls">
+            <div class="chips">
+              <span class="chip">+ file</span><span class="chip">claude</span
+              ><span class="chip">plan</span><span class="chip">ask first</span>
+            </div>
+            <button class="key sig" style="padding: 8px 14px">send</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <button class="key toggle" id="tg">light</button>
+
+    <script>
+      // mini logo
+      const mini = document.getElementById("mini");
+      [0, 1, 0, 1, 1, 1, 0, 2, 0].forEach((v) => {
+        const i = document.createElement("i");
+        if (v === 0) i.style.background = "transparent";
+        if (v === 2) i.className = "c";
+        mini.appendChild(i);
+      });
+      // lcd segments: 62% used of 20, weekly marker
+      const segs = document.getElementById("segs");
+      for (let i = 0; i < 20; i++) {
+        const s = document.createElement("i");
+        if (i < 12) s.className = "on";
+        else if (i === 13) s.className = "wk";
+        segs.appendChild(s);
+      }
+      const spk = document.getElementById("spk");
+      for (let i = 0; i < 20; i++) spk.appendChild(document.createElement("i"));
+      // hours
+      const H = [
+        ["9", 2],
+        ["10", 5],
+        ["11", 8],
+        ["12", 3],
+        ["13", 0],
+        ["14", 6],
+        ["15", 9],
+        ["16", 4],
+        ["now", 7],
+        ["18", null],
+        ["19", null],
+        ["20", null],
+      ];
+      const hw = document.getElementById("hours");
+      H.forEach(([t, v]) => {
+        const d = document.createElement("div");
+        d.className = "hour" + (t === "now" ? " now" : "") + (v === null ? " fut" : "");
+        d.innerHTML = `<span class="t">${v === null ? "·" : v}</span><span class="bar" style="height:${v === null ? 14 : Math.max(v * 6, 3)}px"></span><span class="mono">${t}</span>`;
+        hw.appendChild(d);
+      });
+      // dot field: the background is the weather. a cloud of darker dots top-right, cyan drops falling through it.
+      const cv = document.getElementById("field"),
+        cx = cv.getContext("2d"),
+        root = document.documentElement;
+      let W,
+        H2,
+        S = 18,
+        drops = [],
+        t = 0;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function size() {
+        const d = devicePixelRatio || 1;
+        W = innerWidth;
+        H2 = innerHeight;
+        cv.width = W * d;
+        cv.height = H2 * d;
+        cx.setTransform(d, 0, 0, d, 0, 0);
+      }
+      size();
+      addEventListener("resize", size);
+      function cloud(x, y) {
+        const cxs = W * 0.56,
+          cys = H2 * 0.2;
+        const blobs = [
+          [cxs, cys, W * 0.16, H2 * 0.1],
+          [cxs - W * 0.09, cys + H2 * 0.03, W * 0.09, H2 * 0.07],
+          [cxs + W * 0.1, cys + H2 * 0.025, W * 0.1, H2 * 0.075],
+          [cxs + W * 0.02, cys - H2 * 0.05, W * 0.08, H2 * 0.07],
+        ];
+        let m = 0;
+        for (const [a, b, rx, ry] of blobs) {
+          const q = ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2;
+          m = Math.max(m, 1 - q);
+        }
+        return m;
+      }
+      for (let i = 0; i < 14; i++)
+        drops.push({
+          fx: 0.45 + Math.random() * 0.22,
+          fy: 0.3 + Math.random() * 0.45,
+          v: 0.0012 + Math.random() * 0.0014,
+        });
+      let mx = -999,
+        my = -999;
+      addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+      });
+      function draw() {
+        const s = getComputedStyle(root),
+          dot = s.getPropertyValue("--dot"),
+          dk = s.getPropertyValue("--dotk"),
+          sg = s.getPropertyValue("--sg");
+        cx.clearRect(0, 0, W, H2);
+        for (let x = S / 2; x < W; x += S)
+          for (let y = S / 2 + 38; y < H2; y += S) {
+            const c = cloud(x, y),
+              breath = still ? 0 : Math.sin(t * 0.02 + x * 0.01 + y * 0.013) * 0.25,
+              near = Math.max(0, 1 - Math.hypot(x - mx, y - my) / 120);
+            let r = 1.1 + breath * 0.4 + near * 1.4;
+            cx.fillStyle = dot;
+            if (c > 0) {
+              r = 1.4 + c * 2.2 + breath * 0.6;
+              cx.fillStyle = dk;
+            }
+            cx.beginPath();
+            cx.arc(x, y, r, 0, 7);
+            cx.fill();
+          }
+        drops.forEach((d) => {
+          const gx = Math.round((d.fx * W) / S) * S + S / 2,
+            gy = Math.round((d.fy * H2) / S) * S + S / 2 + 2;
+          for (let k = 0; k < 3; k++) {
+            cx.globalAlpha = 1 - k * 0.35;
+            cx.fillStyle = sg;
+            cx.beginPath();
+            cx.arc(gx, gy - k * S, 2.6 - k * 0.6, 0, 7);
+            cx.fill();
+          }
+          cx.globalAlpha = 1;
+          if (!still) {
+            d.fy += d.v;
+            if (d.fy > 0.74) {
+              d.fy = 0.3;
+              d.fx = 0.45 + Math.random() * 0.22;
+            }
+          }
+        });
+        t++;
+        if (!still) requestAnimationFrame(draw);
+      }
+      draw();
+      document.getElementById("tg").onclick = (e) => {
+        const dk = root.dataset.mode === "dark";
+        root.dataset.mode = dk ? "light" : "dark";
+        e.currentTarget.firstChild.textContent = dk ? "dark" : "light";
+        if (still) draw();
+      };
+    </script>
+  </body>
+</html>
