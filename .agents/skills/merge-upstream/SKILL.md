@@ -57,10 +57,11 @@ Run these two at the same time, after committing (before the commit, `check:chan
   settings: RainCode defaults to project folders, T3 to cards.
   A model picker test that cannot find "Search models..." needs "Search models". RainCode's picker
   (`ComposerModelPanel.tsx`) does not use the shared popover, so a fix made in `ui/popover.tsx` has to
-  be added there too. Rerun a `ChatView.browser.test.tsx` failure alone before trusting it.
+  be added there too. Its button's name also carries the effort, so match it by its start. Rerun a `ChatView.browser.test.tsx` failure alone before trusting it.
 - A throwaway server on a copy of the live data, to prove the migrations:
-  `sqlite3 -readonly ~/.raincode/userdata/statev2.sqlite ".backup '$WORK/.t3/userdata/statev2.sqlite'"`,
-  then `vp run dev` in `$WORK`. Look for "Migrations ran successfully", open the `pairingUrl`, and look
+  `$S/copy_live_db.sh`, then `vp run dev` in `$WORK`. Never start it on a plain copy: the server thinks it
+  was restarted and resumes every running thread with a second real agent in the user's projects (it
+  did on 2026-12-26 and 2026-12-28). If the sidebar shows a thread working, stop the server at once. Look for "Migrations ran successfully", open the `pairingUrl`, and look
   at the sidebar and composer. Do not open or answer threads. Stop it by its task id.
 
 ## 4. Land it
